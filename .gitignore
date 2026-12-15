@@ -1,0 +1,13 @@
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/config.local.json
+.vercel
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+.vercel
+.env*

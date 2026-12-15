@@ -1,0 +1,229 @@
+/* NutriTrac Design System — Bistro Expo Ticket & Kitchen Slate */
+
+:root,
+[data-theme="light"] {
+  --bg: #F4F5F2;
+  --bg-alt: #EAECE7;
+  --surface: #FFFFFF;
+  --surface-2: #E0E3DC;
+  --slate: #161917;
+  --slate-surface: #1E2320;
+  --text: #161917;
+  --text-2: #414743;
+  --text-3: #5D635E;
+  --border: #D2D7CE;
+  --border-strong: #161917;
+
+  --accent: #9E300E;
+  --accent-hover: #83260A;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(158, 48, 14, 0.08);
+
+  --green: #1E6B40;
+  --green-soft: rgba(30, 107, 64, 0.11);
+  --amber: #8F5205;
+  --amber-soft: rgba(143, 82, 5, 0.10);
+  --blue: #1B5699;
+  --blue-soft: rgba(27, 86, 153, 0.10);
+  --red: #B92D27;
+  --red-soft: rgba(185, 45, 39, 0.10);
+
+  --shadow-float: 0 18px 42px rgba(22, 25, 23, 0.14);
+  --shadow-ticket: 0 22px 48px rgba(0, 0, 0, 0.28);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #131514;
+  --bg-alt: #191C1A;
+  --surface: #1E221F;
+  --surface-2: #272C28;
+  --slate: #0D0F0E;
+  --slate-surface: #181B19;
+  --text: #F4F0E8;
+  --text-2: #C4BEB2;
+  --text-3: #958F84;
+  --border: #2F3531;
+  --border-strong: #4A524C;
+
+  --accent: #E6764E;
+  --accent-hover: #F08762;
+  --accent-btn: #C4461F;
+  --accent-btn-hover: #D65128;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(230, 118, 78, 0.14);
+
+  --green: #54BA7D;
+  --green-soft: rgba(84, 186, 125, 0.13);
+  --amber: #E5AA3E;
+  --amber-soft: rgba(229, 170, 62, 0.13);
+  --blue: #6AAAE8;
+  --blue-soft: rgba(106, 170, 232, 0.13);
+  --red: #EE6F68;
+  --red-soft: rgba(238, 111, 104, 0.13);
+
+  --shadow-float: 0 20px 46px rgba(0, 0, 0, 0.45);
+  --shadow-ticket: 0 22px 48px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  caret-color: var(--accent);
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.22em;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
+
+/* Shared SVG icon wrapper */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Shared course stamps */
+.course-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+}
+.course-breakfast {
+  background: var(--amber-soft);
+  color: #8A5005;
+  border-color: rgba(138, 80, 5, 0.28);
+}
+[data-theme="dark"] .course-breakfast { color: var(--amber); }
+.course-lunch {
+  background: var(--green-soft);
+  color: var(--green);
+  border-color: rgba(30, 107, 64, 0.28);
+}
+.course-dinner {
+  background: var(--blue-soft);
+  color: var(--blue);
+  border-color: rgba(27, 86, 153, 0.28);
+}
+.course-snack {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(166, 52, 18, 0.28);
+}
+
+/* Toast notifications */
+.toast {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--slate);
+  color: #F4F5F2;
+  padding: 0.68rem 1.25rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.84rem;
+  font-weight: 600;
+  z-index: 500;
+  white-space: nowrap;
+  box-shadow: var(--shadow-float);
+  animation: toastIn 0.22s var(--ease-out);
+}
+[data-theme="dark"] .toast {
+  background: #F4F0E8;
+  color: #131514;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

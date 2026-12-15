@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T10:36:00Z",
+  "title": "Design System: NutriTrac",
+  "extensions": {
+    "colorMeta": {
+      "roasted-terracotta": {
+        "role": "primary",
+        "displayName": "Roasted Terracotta",
+        "canonical": "#9E300E",
+        "tonalRamp": [
+          "oklch(24% 0.08 32)",
+          "oklch(32% 0.11 32)",
+          "oklch(40% 0.13 32)",
+          "oklch(46% 0.14 32)",
+          "oklch(56% 0.14 32)",
+          "oklch(68% 0.12 32)",
+          "oklch(82% 0.07 32)",
+          "oklch(94% 0.02 32)"
+        ]
+      },
+      "sunlit-terracotta": {
+        "role": "primary",
+        "displayName": "Sunlit Terracotta (Dark Accent)",
+        "canonical": "#E6764E",
+        "tonalRamp": [
+          "oklch(24% 0.07 34)",
+          "oklch(34% 0.10 34)",
+          "oklch(46% 0.13 34)",
+          "oklch(58% 0.14 34)",
+          "oklch(68% 0.13 34)",
+          "oklch(76% 0.11 34)",
+          "oklch(86% 0.06 34)",
+          "oklch(95% 0.02 34)"
+        ]
+      },
+      "herb-green": {
+        "role": "secondary",
+        "displayName": "Herb Green",
+        "canonical": "#1E6B40",
+        "tonalRamp": [
+          "oklch(22% 0.06 154)",
+          "oklch(32% 0.08 154)",
+          "oklch(42% 0.10 154)",
+          "oklch(47% 0.10 154)",
+          "oklch(58% 0.11 154)",
+          "oklch(70% 0.10 154)",
+          "oklch(84% 0.06 154)",
+          "oklch(95% 0.02 154)"
+        ]
+      },
+      "saffron-amber": {
+        "role": "secondary",
+        "displayName": "Saffron Amber",
+        "canonical": "#8F5205",
+        "tonalRamp": [
+          "oklch(23% 0.06 68)",
+          "oklch(33% 0.09 68)",
+          "oklch(42% 0.11 68)",
+          "oklch(48% 0.12 68)",
+          "oklch(60% 0.13 68)",
+          "oklch(74% 0.12 68)",
+          "oklch(86% 0.07 68)",
+          "oklch(95% 0.02 68)"
+        ]
+      },
+      "cobalt-water": {
+        "role": "secondary",
+        "displayName": "Cobalt Water",
+        "canonical": "#1B5699",
+        "tonalRamp": [
+          "oklch(23% 0.07 252)",
+          "oklch(33% 0.10 252)",
+          "oklch(42% 0.12 252)",
+          "oklch(47% 0.12 252)",
+          "oklch(58% 0.12 252)",
+          "oklch(70% 0.10 252)",
+          "oklch(84% 0.06 252)",
+          "oklch(95% 0.02 252)"
+        ]
+      },
+      "crimson-over": {
+        "role": "secondary",
+        "displayName": "Crimson Over",
+        "canonical": "#B92D27",
+        "tonalRamp": [
+          "oklch(24% 0.08 26)",
+          "oklch(34% 0.12 26)",
+          "oklch(44% 0.15 26)",
+          "oklch(50% 0.16 26)",
+          "oklch(60% 0.15 26)",
+          "oklch(72% 0.12 26)",
+          "oklch(84% 0.07 26)",
+          "oklch(95% 0.02 26)"
+        ]
+      },
+      "stone-paper": {
+        "role": "neutral",
+        "displayName": "Stone Paper",
+        "canonical": "#F4F5F2",
+        "tonalRamp": [
+          "oklch(19% 0.006 135)",
+          "oklch(29% 0.006 135)",
+          "oklch(42% 0.007 135)",
+          "oklch(56% 0.007 135)",
+          "oklch(70% 0.007 135)",
+          "oklch(84% 0.007 135)",
+          "oklch(92% 0.006 135)",
+          "oklch(97% 0.004 135)"
+        ]
+      },
+      "kitchen-slate": {
+        "role": "neutral",
+        "displayName": "Kitchen Slate",
+        "canonical": "#161917",
+        "tonalRamp": [
+          "oklch(16% 0.006 145)",
+          "oklch(21% 0.006 145)",
+          "oklch(30% 0.006 145)",
+          "oklch(42% 0.006 145)",
+          "oklch(55% 0.006 145)",
+          "oklch(70% 0.005 145)",
+          "oklch(84% 0.004 145)",
+          "oklch(94% 0.003 145)"
+        ]
+      },
+      "warm-chalk": {
+        "role": "neutral",
+        "displayName": "Warm Chalk (Dark Ink)",
+        "canonical": "#F4F0E8",
+        "tonalRamp": [
+          "oklch(20% 0.008 82)",
+          "oklch(30% 0.010 82)",
+          "oklch(44% 0.012 82)",
+          "oklch(58% 0.012 82)",
+          "oklch(72% 0.012 82)",
+          "oklch(84% 0.012 82)",
+          "oklch(91% 0.011 82)",
+          "oklch(95% 0.010 82)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero H1 only, paired with Roasted Terracotta emphasis."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings, closing CTA band, and auth screen title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Brand wordmarks, Expo Ticket headers, and specimen dish names."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Lead paragraphs, workspace panels, meal rows, and form inputs."
+      },
+      "label": {
+        "displayName": "Label / Mono",
+        "purpose": "Course stamps, status pills, and tabular numeric nutrition metrics."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-ticket",
+        "value": "0 22px 48px rgba(0, 0, 0, 0.28)",
+        "purpose": "Grounds the interactive Kitchen Expo Ticket on the dark hero slate (0.55 opacity in dark mode)."
+      },
+      {
+        "name": "shadow-float",
+        "value": "0 18px 42px rgba(22, 25, 23, 0.14)",
+        "purpose": "Lifts transient toast pills and modal sheets (0 20px 46px rgba(0,0,0,0.45) in dark mode)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Standard deceleration curve for theme switches, buttons, ring fills, progress bars, and toast entry."
+      },
+      {
+        "name": "duration-fast",
+        "value": "0.16s–0.18s",
+        "purpose": "Hover, color, border, pill, and button state transitions."
+      },
+      {
+        "name": "duration-ring",
+        "value": "0.35s",
+        "purpose": "Calorie ring stroke-dasharray and weekly chart bar height transitions."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "560px" },
+      { "name": "mobile-app", "value": "600px" },
+      { "name": "tablet", "value": "780px" },
+      { "name": "workspace-rail", "value": "900px" },
+      { "name": "desktop-split", "value": "960px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main Roasted Terracotta call-to-action button for account creation, meal logging, and saving targets.",
+      "html": "<button class=\"ds-btn ds-btn-primary\" type=\"button\">+ Log Meal</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; font-family: var(--font-body, 'Manrope', sans-serif); font-size: 0.86rem; font-weight: 700; border-radius: var(--radius-sm, 8px); padding: 0.56rem 1.05rem; cursor: pointer; border: 1px solid transparent; transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary { background: var(--accent, #9E300E); color: var(--accent-ink, #FFFFFF); border-color: var(--accent, #9E300E); } .ds-btn-primary:hover { background: var(--accent-hover, #83260A); border-color: var(--accent-hover, #83260A); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #9E300E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary stone-bordered action button for Sign In and auxiliary workspace controls.",
+      "html": "<button class=\"ds-btn-outline\" type=\"button\">Sign In</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; font-family: var(--font-body, 'Manrope', sans-serif); font-size: 0.86rem; font-weight: 700; border-radius: var(--radius-sm, 8px); padding: 0.56rem 1.05rem; cursor: pointer; background: transparent; border: 1px solid var(--border-strong, #161917); color: var(--text, #161917); transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-outline:hover { background: var(--bg-alt, #EAECE7); } .ds-btn-outline:active { transform: translateY(1px); } .ds-btn-outline:focus-visible { outline: 2px solid var(--accent, #9E300E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Course Stamp",
+      "kind": "chip",
+      "refersTo": "course-stamp-breakfast",
+      "description": "Stamped monospace meal-slot badges color-coded across Breakfast, Lunch, Dinner, and Snack.",
+      "html": "<div class=\"ds-stamp-row\"><span class=\"ds-course-stamp ds-course-breakfast\">BREAKFAST</span><span class=\"ds-course-stamp ds-course-lunch\">LUNCH</span><span class=\"ds-course-stamp ds-course-dinner\">DINNER</span><span class=\"ds-course-stamp ds-course-snack\">SNACK</span></div>",
+      "css": ".ds-stamp-row { display: flex; flex-wrap: wrap; gap: 0.45rem; } .ds-course-stamp { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.22rem 0.6rem; border-radius: var(--radius-pill, 999px); border: 1px solid transparent; } .ds-course-breakfast { background: var(--amber-soft, rgba(143, 82, 5, 0.10)); color: var(--amber, #8F5205); border-color: rgba(143, 82, 5, 0.28); } .ds-course-lunch { background: var(--green-soft, rgba(30, 107, 64, 0.11)); color: var(--green, #1E6B40); border-color: rgba(30, 107, 64, 0.28); } .ds-course-dinner { background: var(--blue-soft, rgba(27, 86, 153, 0.10)); color: var(--blue, #1B5699); border-color: rgba(27, 86, 153, 0.28); } .ds-course-snack { background: var(--accent-soft, rgba(158, 48, 14, 0.08)); color: var(--accent, #9E300E); border-color: rgba(158, 48, 14, 0.28); }"
+    },
+    {
+      "name": "Filter & Meal-Slot Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Interactive pill chip for History meal filtering, AI hint presets, and modal meal-slot selection.",
+      "html": "<div class=\"ds-chip-row\"><button class=\"ds-chip-btn is-active\" type=\"button\">All</button><button class=\"ds-chip-btn\" type=\"button\">Breakfast</button><button class=\"ds-chip-btn\" type=\"button\">Lunch</button></div>",
+      "css": ".ds-chip-row { display: flex; flex-wrap: wrap; gap: 0.35rem; } .ds-chip-btn { padding: 0.42rem 0.78rem; border-radius: var(--radius-pill, 999px); border: 1px solid var(--border, #D2D7CE); background: var(--surface, #FFFFFF); color: var(--text-2, #414743); font-family: var(--font-body, 'Manrope', sans-serif); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: border-color 0.16s, background-color 0.16s, color 0.16s; } .ds-chip-btn:hover { border-color: var(--border-strong, #161917); color: var(--text, #161917); } .ds-chip-btn.is-active { background: var(--slate, #161917); color: #F4F5F2; border-color: var(--slate, #161917); } .ds-chip-btn:focus-visible { outline: 2px solid var(--accent, #9E300E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ledger Text Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Stone-paper text and numeric field used across auth forms, dish hints, and target settings.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-field-label\" for=\"ds-meal-input\">Food Name</label><input class=\"ds-field-input\" id=\"ds-meal-input\" type=\"text\" placeholder=\"e.g. Masala dosa with sambar\" /></div>",
+      "css": ".ds-field { font-family: var(--font-body, 'Manrope', sans-serif); max-width: 320px; } .ds-field-label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-2, #414743); margin-bottom: 0.35rem; } .ds-field-input { width: 100%; padding: 0.76rem 0.95rem; border-radius: var(--radius-sm, 8px); border: 1.5px solid var(--border, #D2D7CE); background: var(--bg, #F4F5F2); color: var(--text, #161917); font-size: 0.94rem; outline: none; transition: border-color 0.16s; } .ds-field-input:hover { border-color: var(--border-strong, #161917); } .ds-field-input:focus { border-color: var(--accent, #9E300E); }"
+    },
+    {
+      "name": "Workspace Panel",
+      "kind": "card",
+      "refersTo": "card-panel",
+      "description": "Flat 1px-bordered white/slate surface holding daily nutrition, scanner, stats, and profile sections.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-panel-head\"><div><div class=\"ds-panel-title\">Daily Calorie &amp; Macro Targets</div><div class=\"ds-panel-sub\">Syncs to your account</div></div><span class=\"ds-ledger-status\">ON TARGET</span></div></div>",
+      "css": ".ds-panel { background: var(--surface, #FFFFFF); border: 1px solid var(--border, #D2D7CE); border-radius: var(--radius-md, 12px); padding: 1.2rem; font-family: var(--font-body, 'Manrope', sans-serif); color: var(--text, #161917); } .ds-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; } .ds-panel-title { font-size: 0.96rem; font-weight: 700; } .ds-panel-sub { font-size: 0.8rem; color: var(--text-3, #5D635E); } .ds-ledger-status { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: var(--radius-pill, 999px); border: 1px solid currentColor; color: var(--green, #1E6B40); text-transform: uppercase; letter-spacing: 0.04em; }"
+    },
+    {
+      "name": "Top Navigation Rail",
+      "kind": "nav",
+      "refersTo": "nav-top-rail",
+      "description": "Sticky 64px landing navigation bar with brand square mark, section links, theme toggle, and auth CTAs.",
+      "html": "<header class=\"ds-site-nav\"><a class=\"ds-brand\" href=\"#top\"><span class=\"ds-brand-mark\" aria-hidden=\"true\"></span><span>NutriTrac</span></a><nav class=\"ds-nav-links\"><a class=\"ds-nav-link\" href=\"#scanner\">AI Food Scanner</a><a class=\"ds-nav-link\" href=\"#features\">Daily Ledger</a></nav><div class=\"ds-nav-actions\"><button class=\"ds-btn-theme\" type=\"button\" aria-label=\"Toggle theme\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"/></svg><span>Dark</span></button></div></header>",
+      "css": ".ds-site-nav { height: 64px; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; background: var(--bg, #F4F5F2); border-bottom: 1px solid var(--border-strong, #161917); font-family: var(--font-body, 'Manrope', sans-serif); } .ds-brand { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--font-display, 'Bricolage Grotesque', sans-serif); font-size: 1.35rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text, #161917); text-decoration: none; } .ds-brand-mark { width: 12px; height: 12px; border-radius: 3px; background: var(--accent, #9E300E); display: inline-block; } .ds-nav-links { display: flex; align-items: center; gap: 1.5rem; } .ds-nav-link { font-size: 0.88rem; font-weight: 600; color: var(--text-2, #414743); text-decoration: none; transition: color 0.18s; } .ds-nav-link:hover { color: var(--accent, #9E300E); } .ds-btn-theme { display: inline-flex; align-items: center; gap: 0.45rem; background: var(--bg-alt, #EAECE7); border: 1px solid var(--border, #D2D7CE); color: var(--text-2, #414743); padding: 0.5rem 0.8rem; border-radius: var(--radius-sm, 8px); font-size: 0.86rem; font-weight: 700; cursor: pointer; } .ds-btn-theme:hover { border-color: var(--border-strong, #161917); color: var(--text, #161917); }"
+    },
+    {
+      "name": "Expo Ticket Budget Strip",
+      "kind": "custom",
+      "refersTo": "card-expo-ticket",
+      "description": "Signature Kitchen Expo Ticket pairing dashed header, thermal calorie ring, and hairline tabular macro strip.",
+      "html": "<div class=\"ds-ticket\"><div class=\"ds-ticket-head\"><div><div class=\"ds-ticket-title\">Today's Expo</div><div class=\"ds-ticket-meta\">TARGET 2,000 KCAL</div></div><span class=\"ds-ticket-badge\">670 KCAL LEFT</span></div><div class=\"ds-tabular-strip\"><div class=\"ds-tabular-cell\"><div class=\"ds-cell-head\"><span>Protein</span><span class=\"ds-num\">84g</span></div><div class=\"ds-macro-track\"><div class=\"ds-macro-fill\" style=\"width:56%;background:var(--blue,#1B5699)\"></div></div></div><div class=\"ds-tabular-cell\"><div class=\"ds-cell-head\"><span>Carbs</span><span class=\"ds-num\">128g</span></div><div class=\"ds-macro-track\"><div class=\"ds-macro-fill\" style=\"width:51%;background:var(--amber,#8F5205)\"></div></div></div><div class=\"ds-tabular-cell\"><div class=\"ds-cell-head\"><span>Fat</span><span class=\"ds-num\">49g</span></div><div class=\"ds-macro-track\"><div class=\"ds-macro-fill\" style=\"width:75%;background:var(--accent,#9E300E)\"></div></div></div></div></div>",
+      "css": ".ds-ticket { background: var(--bg, #F4F5F2); color: var(--text, #161917); border-radius: var(--radius-lg, 16px); padding: 1.55rem; box-shadow: var(--shadow-ticket, 0 22px 48px rgba(0, 0, 0, 0.28)); font-family: var(--font-body, 'Manrope', sans-serif); } .ds-ticket-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding-bottom: 1rem; border-bottom: 1.5px dashed var(--border-strong, #161917); margin-bottom: 1rem; } .ds-ticket-title { font-family: var(--font-display, 'Bricolage Grotesque', sans-serif); font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; } .ds-ticket-meta { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.75rem; color: var(--text-3, #5D635E); margin-top: 0.2rem; } .ds-ticket-badge { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.75rem; font-weight: 700; padding: 0.28rem 0.68rem; border: 1px solid currentColor; border-radius: var(--radius-pill, 999px); color: var(--green, #1E6B40); } .ds-tabular-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border, #D2D7CE); border-bottom: 1px solid var(--border, #D2D7CE); } .ds-tabular-cell { padding: 0.65rem 0.75rem; border-right: 1px solid var(--border, #D2D7CE); } .ds-tabular-cell:first-child { padding-left: 0; } .ds-tabular-cell:last-child { border-right: none; padding-right: 0; } .ds-cell-head { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; color: var(--text-2, #414743); margin-bottom: 0.35rem; } .ds-num { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; } .ds-macro-track { height: 5px; background: var(--surface-2, #E0E3DC); border-radius: 3px; overflow: hidden; } .ds-macro-fill { height: 100%; border-radius: 3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Kitchen Expo Rail",
+    "overview": "NutriTrac treats daily nutrition like a warm kitchen expo rail: honest stone-white bond paper, matte kitchen slate, stamped course pills, and crisp tabular numbers that let a user read calories, macros, and hydration in one glance. Surfaces stay grounded, tactile, and legible from morning coffee through late dinner in both light and dark themes.\n\nThe system explicitly rejects purple-gradient AI wellness templates, floating ambient orb backdrops, neon glassmorphism, and fabricated social proof or testimonials. Depth comes from crisp 1px hairlines, tonal paper-versus-slate contrast, and dashed ledger dividers rather than stacked drop shadows.",
+    "keyCharacteristics": [
+      "Paper-and-slate polarity: Light mode sets stone-white paper (`#F4F5F2`) and pure cards (`#FFFFFF`) against deep kitchen slate (`#161917`); dark mode shifts to matte slate (`#131514` / `#1E221F`) with warm chalk ink (`#F4F0E8`).",
+      "Tabular nutrition discipline: Every calorie figure, macro gram, water volume, and streak counter locks into `JetBrains Mono` with tabular numeral alignment so values line up cleanly across rows and strips.",
+      "Thermal budget feedback: Calorie rings and status stamps shift deterministically from Herb Green (`<85%` of target) to Saffron Amber (`85%–100%`) to Crimson Over (`>100%`).",
+      "Two-speed layout: An asymmetric split hero on the landing entry (`index.html`) previews the live Kitchen Expo Ticket before transitioning into a single-focus workspace (`app.html`) with a desktop left rail and mobile bottom tabs."
+    ],
+    "rules": [
+      {
+        "name": "The Thermal Budget Rule",
+        "body": "Calorie progress rings and status pills shift color strictly by budget ratio—Herb Green below 85%, Saffron Amber from 85% through 100%, and Crimson Over above 100%—never using Terracotta or Cobalt for calorie-budget state.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stone-and-Slate Contrast Rule",
+        "body": "Roasted Terracotta (`#9E300E`) carries light-mode primary buttons and text; dark mode separates sunlit text/icon accent (`#E6764E`) from solid white-ink button fills (`#C4461F`) so button labels maintain readable contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Ledger Rule",
+        "body": "Every nutrition value, serving weight, streak count, water volume, and chart tag uses `JetBrains Mono` with `tabular-nums` so numbers never jitter when switching plates or logging meals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Partition Rule",
+        "body": "Dense macro readouts, 7-day summaries, and ledger lists split cells using `1px solid` hairline borders inside a single card rather than spawning nested card boxes.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Workspace panels, meal rows, scanner cards, and auth forms carry zero resting `box-shadow`; state changes signal through border darkening, background shifts, or `1px` active press displacement.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use `JetBrains Mono` with `tabular-nums` for every calorie, macro, water volume, timestamp, and streak value.",
+      "Do enforce the Thermal Budget Rule (Herb Green `<85%`, Saffron Amber `85%–100%`, Crimson Over `>100%`) across calorie rings and remaining/over badges.",
+      "Do preserve both light (`#F4F5F2`) and dark (`#131514`) token sets via CSS custom properties so components adapt cleanly across light and dark themes.",
+      "Do separate dense macro metrics and 7-day summaries with `1px` hairline partitions instead of nested card boxes.",
+      "Do keep the informational/approximate medical disclaimer visible for AI nutrition estimates and BMI calculations.",
+      "Do include reduced-motion support and inline SVG icons (`16px–24px`) rather than text glyphs."
+    ],
+    "donts": [
+      "Don't introduce purple gradients, floating decorative blur orbs, neon glows, or frosted glassmorphism overlays.",
+      "Don't display fabricated user counts, meal totals, star ratings, or unverified customer testimonials.",
+      "Don't apply drop shadows to standard workspace panels, meal rows, or auth cards; reserve shadows for the landing Expo Ticket and floating toast or modal layers.",
+      "Don't mix legacy \"Nourish\" branding or invent extra accent colors outside Terracotta, Herb Green, Saffron Amber, and Cobalt Water.",
+      "Don't replace semantic SVG icons with raw Unicode or emoji glyphs in navigation, water droplets, or course stamps."
+    ]
+  }
+}
