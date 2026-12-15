@@ -1,12 +1,12 @@
 // Shared Firebase initialization and common utilities for NutriTrac
 (function () {
   const firebaseConfig = {
-    apiKey: "AIzaSyD2yIZB_2AO4CbK3Y2ImK1mFgPeldi9H2g",
-    authDomain: "nutritrack-36d4c.firebaseapp.com",
-    projectId: "nutritrack-36d4c",
-    storageBucket: "nutritrack-36d4c.firebasestorage.app",
-    messagingSenderId: "291557395881",
-    appId: "1:291557395881:android:ed183c201778a2f04248b8"
+    apiKey: "AIzaSyAYDpE74ejeGztWmdFmDNw6BPqLSPaXDF8",
+    authDomain: "nutritrack-9ppe3.firebaseapp.com",
+    projectId: "nutritrack-9ppe3",
+    storageBucket: "nutritrack-9ppe3.firebasestorage.app",
+    messagingSenderId: "618648295754",
+    appId: "1:618648295754:web:6814a5b098139c286689b3"
   };
 
   if (typeof firebase !== "undefined" && !firebase.apps.length) {

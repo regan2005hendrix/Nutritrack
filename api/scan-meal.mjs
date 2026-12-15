@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-const FIREBASE_PROJECT_ID = "nutritrack-36d4c";
+const FIREBASE_PROJECT_ID = "nutritrack-9ppe3";
 const JWKS_URL =
   "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
