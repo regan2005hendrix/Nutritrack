@@ -138,29 +138,33 @@
     const step = parseFloat(track.dataset.step);
     const ticks = Array.from(track.querySelectorAll(".ob-ruler-tick"));
 
+    let currentIdx = Math.max(0, ticks.findIndex((t) => t.classList.contains("selected")));
+    let suppressScrollUntil = 0;
+
     function setActiveByIndex(idx, smoothScroll) {
       const safeIdx = clamp(idx, 0, ticks.length - 1);
+      currentIdx = safeIdx;
       ticks.forEach((t, i) => {
         t.classList.toggle("selected", i === safeIdx);
         t.setAttribute("aria-selected", i === safeIdx ? "true" : "false");
       });
       const val = Math.round((min + safeIdx * step) * 10) / 10;
       if (smoothScroll) {
+        suppressScrollUntil = Date.now() + 260;
         track.scrollTo({ left: safeIdx * TICK_WIDTH, behavior: "smooth" });
       }
       onChange(val);
     }
 
     // Center initial tick immediately without jump animation
-    const initIdx = ticks.findIndex((t) => t.classList.contains("selected"));
-    if (initIdx >= 0) {
-      track.scrollLeft = initIdx * TICK_WIDTH;
-    }
+    track.scrollLeft = currentIdx * TICK_WIDTH;
 
     let scrollTimer = null;
     track.addEventListener("scroll", () => {
+      if (Date.now() < suppressScrollUntil) return;
       if (scrollTimer) clearTimeout(scrollTimer);
       scrollTimer = setTimeout(() => {
+        if (Date.now() < suppressScrollUntil) return;
         const idx = Math.round(track.scrollLeft / TICK_WIDTH);
         setActiveByIndex(idx, false);
       }, 45);
@@ -193,8 +197,7 @@
 
     return {
       nudge(deltaSteps) {
-        const curIdx = Math.round(track.scrollLeft / TICK_WIDTH);
-        setActiveByIndex(clamp(curIdx + deltaSteps, 0, Math.round((max - min) / step)), true);
+        setActiveByIndex(clamp(currentIdx + deltaSteps, 0, Math.round((max - min) / step)), true);
       }
     };
   }
