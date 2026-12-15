@@ -901,6 +901,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-init.js"></script>
+<script src="scene3d.js"></script>
+<script src="onboarding.js"></script>
 </head>
 <body>
 
@@ -922,17 +924,18 @@
       </button>
       <a class="btn btn-primary" id="openWorkspaceBtn" href="app.html" style="display:none">Open App</a>
       <button class="btn btn-outline" id="navSignInBtn" type="button" onclick="goSignIn('login')">Sign In</button>
-      <button class="btn btn-primary" id="navStartBtn" type="button" onclick="goSignIn('signup')">Start Free</button>
+      <button class="btn btn-primary" id="navStartBtn" type="button" onclick="startOnboardingFlow()">Start Free</button>
     </div>
   </header>
 
   <section class="hero-split">
     <div class="hero-copy">
       <div class="hero-main">
-        <h1 class="hero-h1">Eat with intention.<br/><mark>Read every plate</mark> in seconds.</h1>
-        <p class="hero-lead">NutriTrac pairs a photo-first AI meal scanner with a fast daily calorie, macro, and hydration ledger. Log real meals calmly in seconds.</p>
+        <div class="course-stamp course-snack" style="margin-bottom:1rem">Interactive 3D · AI Plate Scanner · Custom Plan</div>
+        <h1 class="hero-h1">Your body, your pace.<br/><mark>Every plate decoded</mark> in seconds.</h1>
+        <p class="hero-lead">Build your custom calorie, macro, water, and weekly progress blueprint in 30 seconds—then snap any dish to track real progress privately.</p>
         <div class="hero-cta-row">
-          <button class="btn btn-primary btn-lg" type="button" onclick="goSignIn('signup')">Create Free Account</button>
+          <button class="btn btn-primary btn-lg" type="button" onclick="startOnboardingFlow()">Build My Plan (Free)</button>
           <button class="btn btn-outline btn-lg" type="button" onclick="goSignIn('login')">Sign In</button>
         </div>
       </div>
@@ -953,6 +956,11 @@
     </div>
 
     <div class="hero-slate">
+      <div class="hero-3d-stage" id="hero3dContainer">
+        <div id="hero3dStage" style="width:100%;height:100%"></div>
+        <span class="hero-3d-caption">Interactive 3D Macro Orbit · Move Cursor or Scroll</span>
+      </div>
+
       <div class="dish-switcher" role="group" aria-label="Sample plate preview">
         <span class="dish-switcher-lbl">Sample Plate Preview</span>
         <button class="dish-pill active" type="button" onclick="selectSample(0, this)">Masala Dosa</button>
@@ -960,7 +968,7 @@
         <button class="dish-pill" type="button" onclick="selectSample(2, this)">Avo Toast</button>
       </div>
 
-      <div class="expo-ticket" aria-live="polite">
+      <div class="expo-ticket tilt-3d" aria-live="polite">
         <div class="ticket-head">
           <div>
             <div class="ticket-title">Today's Expo Ticket</div>
@@ -989,8 +997,8 @@
 
         <div class="ticket-rows" id="heroTicketRows"></div>
 
-        <button class="ticket-action" type="button" onclick="goSignIn('signup')">
-          <span>Log your real meals in NutriTrac</span>
+        <button class="ticket-action" type="button" onclick="startOnboardingFlow()">
+          <span>Build your plan &amp; log real meals</span>
           <span class="icon" style="width:16px;height:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
         </button>
       </div>
@@ -1000,7 +1008,7 @@
   <!-- SPECIMEN AI SCANNER SECTION -->
   <section class="section section-alt" id="scanner">
     <div class="wrap specimen-grid">
-      <div class="specimen-card">
+      <div class="specimen-card tilt-3d reveal">
         <div class="spec-photo-wrap">
           <img id="specPhoto" src="assets/sample-dosa.jpg" alt="Overhead photograph of Masala Dosa and Sambar"/>
         </div>
@@ -1081,7 +1089,7 @@
       <p class="sec-lead">Designed for morning-to-night use across desktop and phone, with crisp contrast in both light stone paper and dark kitchen slate.</p>
 
       <div class="rhythm-grid">
-        <div class="hydration-demo">
+        <div class="hydration-demo tilt-3d reveal">
           <div class="hd-top">
             <span class="hd-title">Hydration Cadence (Interactive Preview)</span>
             <span class="hd-count" id="demoWaterCount"><span class="num">5 / 8</span> glasses (<span class="num">1.25L</span>)</span>
@@ -1120,32 +1128,32 @@
   <section class="section section-alt" id="how">
     <div class="wrap">
       <h2 class="sec-h2">Three quiet steps from sign-in to steady habits.</h2>
-      <div class="steps-rail">
+      <div class="steps-rail reveal">
         <div class="step-col">
-          <h3>Create your account</h3>
-          <p>Sign up with email or Google in seconds and set your daily calorie, macro, and water goals.</p>
+          <h3>Personalize in 30 seconds</h3>
+          <p>Scroll to pick your height, weight, age, veg/non-veg routine, hydration, and weekly or monthly goal pace.</p>
         </div>
         <div class="step-col">
           <h3>Snap or log meals</h3>
           <p>Add food manually in a quick sheet or photograph your plate for instant AI nutrition and ingredient estimates.</p>
         </div>
         <div class="step-col">
-          <h3>Follow your week</h3>
-          <p>Watch your daily ring, hydration glasses, streak, and 7-day macro balance settle into a sustainable routine.</p>
+          <h3>Watch your weekly pace</h3>
+          <p>Track daily calorie rings, hydration glasses, streaks, and real weigh-ins inside your private Progress Tracker.</p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- CLOSING BAND -->
-  <section class="close-band">
+  <section class="close-band reveal">
     <div class="close-inner">
       <div>
-        <h2 class="close-h2">Ready to open today's nutrition ledger?</h2>
-        <p class="close-sub">Free account, Firebase-synced meal history, and instant AI food photo analysis on desktop or phone.</p>
+        <h2 class="close-h2">Ready to calibrate your plan &amp; open your ledger?</h2>
+        <p class="close-sub">Free private account, Firebase-synced weekly progress tracker, and instant AI food photo analysis.</p>
       </div>
       <div class="close-actions">
-        <button class="btn btn-primary btn-lg" type="button" onclick="goSignIn('signup')">Create Free Account</button>
+        <button class="btn btn-primary btn-lg" type="button" onclick="startOnboardingFlow()">Build My Plan Free</button>
         <button class="btn btn-lg close-ghost" type="button" onclick="goSignIn('login')">Sign In</button>
       </div>
     </div>
@@ -1174,6 +1182,7 @@
       <div class="brand" style="font-size:1.5rem"><span class="brand-mark" aria-hidden="true"></span><span>NutriTrac</span></div>
       <h1 class="auth-title" id="authHeading">Sign in to your ledger</h1>
       <p class="auth-sub">Sync meals, AI food scans, and daily targets across devices.</p>
+      <div id="obPlanReadyBanner" style="display:none;margin-top:0.85rem;padding:0.75rem 0.95rem;border-radius:var(--radius-md);background:var(--green-soft);border:1px solid rgba(30,107,64,0.3);font-size:0.84rem;color:var(--text)"></div>
     </div>
 
     <div class="auth-card">
@@ -1491,12 +1500,41 @@ function activeErrId() {
   return sp && sp.classList.contains("active") ? "siSignupErr" : "siLoginErr";
 }
 
+function startOnboardingFlow() {
+  if (window.ntAuth && window.ntAuth.currentUser) {
+    goApp();
+    return;
+  }
+  if (typeof window.ntOpenOnboarding !== "function") {
+    goSignIn("signup");
+    return;
+  }
+  window.ntOpenOnboarding({
+    finishLabel: "Create Account & Save Plan",
+    onComplete: (payload, plan) => {
+      const banner = document.getElementById("obPlanReadyBanner");
+      if (banner) {
+        banner.style.display = "block";
+        banner.innerHTML = `<strong>Plan ready (<span class="num">${plan.cal} kcal/day</span> · <span class="num">${plan.prot}g</span> protein · <span class="num">${plan.waterLitres}L</span> water).</strong> Create your account or sign in with Google below to save it privately.`;
+      }
+      goSignIn("signup");
+    }
+  });
+}
+
 // Views
 function goSignIn(tab) {
   redirectOnAuth = true;
   if (window.ntAuth && window.ntAuth.currentUser) {
     goApp();
     return;
+  }
+  const banner = document.getElementById("obPlanReadyBanner");
+  const draft = typeof window.ntLoadOnboardingDraft === "function" ? window.ntLoadOnboardingDraft() : null;
+  if (banner && draft && draft.completedAt && typeof window.ntComputePlan === "function") {
+    const plan = window.ntComputePlan(draft);
+    banner.style.display = "block";
+    banner.innerHTML = `<strong>Custom plan queued (<span class="num">${plan.cal} kcal/day</span> · <span class="num">${plan.prot}g</span> protein).</strong> Sign up or sign in to save it to your private ledger.`;
   }
   document.getElementById("landingPage").classList.remove("active");
   document.getElementById("signInPage").classList.add("active");
@@ -1711,8 +1749,13 @@ async function siForgot(e) {
 
 // Route authenticated users cleanly into app.html unless viewing landing intentionally
 if (params.get("theme") === "dark" || params.get("theme") === "light") applyTheme(params.get("theme"));
+if (params.get("onboarding") === "1") startOnboardingFlow();
 if (params.get("auth") === "login") goSignIn("login");
 if (params.get("auth") === "signup") goSignIn("signup");
+
+if (typeof window.ntInitHero3D === "function") window.ntInitHero3D("hero3dStage");
+if (typeof window.ntInitTiltCards === "function") window.ntInitTiltCards(".tilt-3d");
+if (typeof window.ntInitScrollReveals === "function") window.ntInitScrollReveals(".reveal");
 
 if (window.ntAuth) {
   window.ntAuth.onAuthStateChanged((user) => {

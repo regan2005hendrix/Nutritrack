@@ -17,6 +17,23 @@ rules_version = '2';
 //   - waterByDate: map (optional, max 3660 entries) - Daily water intake keyed by YYYY-MM-DD
 //   - waterGoalLitres: number (optional, 0..50) - Daily water goal in litres
 //   - waterGoalGlasses: number (optional, 0..100) - Daily water goal in glasses
+//   - onboardingCompleted: bool (optional) - Whether user completed onboarding
+//   - onboarding: map (optional, restricted keys) - Onboarding profile & goal inputs:
+//       - age: number (optional, 10..120)
+//       - heightCm: number (optional, 90..260)
+//       - weightKg: number (optional, 20..400)
+//       - startWeightKg: number (optional, 20..400)
+//       - targetWeightKg: number (optional, 20..400)
+//       - unitSystem: string (optional, in ['metric', 'imperial'])
+//       - dietType: string (optional, in ['veg', 'eggetarian', 'non-veg'])
+//       - nonVegFrequency: string (optional, in ['none', '1-2', '3-5', 'daily'])
+//       - goalType: string (optional, in ['cut', 'maintain', 'gain'])
+//       - activityLevel: string (optional, in ['sedentary', 'light', 'moderate', 'active'])
+//       - weeklyPaceKg: number (optional, -2.0..2.0)
+//       - monthlyPaceKg: number (optional, -8.0..8.0)
+//       - dailyWaterLitres: number (optional, 0..10)
+//       - completedAt: string (optional, <= 64 chars, ISO 8601 timestamp)
+//   - weightLogs: list of maps (optional, max 1000 items, allows []) - Weight progress entries { date, weightKg, note }
 //
 // Access Pattern:
 //   - Client reads via .doc(uid).get() and writes via .doc(uid).set(partialData, { merge: true }).
@@ -81,6 +98,57 @@ service cloud.firestore {
         (!('fat' in goals) || (goals.fat is number && goals.fat >= 0 && goals.fat <= 100000));
     }
 
+    // Validate onboarding profile map structure, enums, and numeric bounds
+    function isValidOnboarding(onboarding) {
+      return onboarding is map &&
+        onboarding.keys().hasOnly([
+          'age',
+          'heightCm',
+          'weightKg',
+          'startWeightKg',
+          'targetWeightKg',
+          'unitSystem',
+          'dietType',
+          'nonVegFrequency',
+          'goalType',
+          'activityLevel',
+          'weeklyPaceKg',
+          'monthlyPaceKg',
+          'dailyWaterLitres',
+          'completedAt'
+        ]) &&
+        (!('age' in onboarding) ||
+          (onboarding.age is number && onboarding.age >= 10 && onboarding.age <= 120)) &&
+        (!('heightCm' in onboarding) ||
+          (onboarding.heightCm is number && onboarding.heightCm >= 90 && onboarding.heightCm <= 260)) &&
+        (!('weightKg' in onboarding) ||
+          (onboarding.weightKg is number && onboarding.weightKg >= 20 && onboarding.weightKg <= 400)) &&
+        (!('startWeightKg' in onboarding) ||
+          (onboarding.startWeightKg is number && onboarding.startWeightKg >= 20 && onboarding.startWeightKg <= 400)) &&
+        (!('targetWeightKg' in onboarding) ||
+          (onboarding.targetWeightKg is number && onboarding.targetWeightKg >= 20 && onboarding.targetWeightKg <= 400)) &&
+        (!('unitSystem' in onboarding) ||
+          (onboarding.unitSystem is string && onboarding.unitSystem in ['metric', 'imperial'])) &&
+        (!('dietType' in onboarding) ||
+          (onboarding.dietType is string && onboarding.dietType in ['veg', 'eggetarian', 'non-veg'])) &&
+        (!('nonVegFrequency' in onboarding) ||
+          (onboarding.nonVegFrequency is string && onboarding.nonVegFrequency in ['none', '1-2', '3-5', 'daily'])) &&
+        (!('goalType' in onboarding) ||
+          (onboarding.goalType is string && onboarding.goalType in ['cut', 'maintain', 'gain'])) &&
+        (!('activityLevel' in onboarding) ||
+          (onboarding.activityLevel is string && onboarding.activityLevel in ['sedentary', 'light', 'moderate', 'active'])) &&
+        (!('weeklyPaceKg' in onboarding) ||
+          (onboarding.weeklyPaceKg is number && onboarding.weeklyPaceKg >= -2.0 && onboarding.weeklyPaceKg <= 2.0)) &&
+        (!('monthlyPaceKg' in onboarding) ||
+          (onboarding.monthlyPaceKg is number && onboarding.monthlyPaceKg >= -8.0 && onboarding.monthlyPaceKg <= 8.0)) &&
+        (!('dailyWaterLitres' in onboarding) ||
+          (onboarding.dailyWaterLitres is number && onboarding.dailyWaterLitres >= 0 && onboarding.dailyWaterLitres <= 10)) &&
+        (!('completedAt' in onboarding) ||
+          (onboarding.completedAt is string &&
+           onboarding.completedAt.size() <= 64 &&
+           isValidDateString(onboarding.completedAt)));
+    }
+
     // ===============================================================
     // Domain Validators
     // ===============================================================
@@ -97,7 +165,10 @@ service cloud.firestore {
           'goals',
           'waterByDate',
           'waterGoalLitres',
-          'waterGoalGlasses'
+          'waterGoalGlasses',
+          'onboardingCompleted',
+          'onboarding',
+          'weightLogs'
         ]) &&
         isValidOptionalString(data, 'firstName', 0, 100) &&
         isValidOptionalString(data, 'lastName', 0, 100) &&
@@ -121,7 +192,10 @@ service cloud.firestore {
         (!('waterGoalGlasses' in data) ||
           (data.waterGoalGlasses is number &&
            data.waterGoalGlasses >= 0 &&
-           data.waterGoalGlasses <= 100));
+           data.waterGoalGlasses <= 100)) &&
+        (!('onboardingCompleted' in data) || data.onboardingCompleted is bool) &&
+        (!('onboarding' in data) || isValidOnboarding(data.onboarding)) &&
+        (!('weightLogs' in data) || isValidList(data.weightLogs, 1000));
     }
 
     // ===============================================================
@@ -139,7 +213,8 @@ service cloud.firestore {
       allow update: if isOwner(userId) &&
         isValidUser(request.resource.data) &&
         (!('joined' in resource.data) ||
-         request.resource.data.joined == resource.data.joined);
+         ('joined' in request.resource.data &&
+          request.resource.data.joined == resource.data.joined));
 
       // Client app never deletes user documents
       allow delete: if false;

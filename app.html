@@ -852,6 +852,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-init.js"></script>
+<script src="scene3d.js"></script>
+<script src="onboarding.js"></script>
 </head>
 <body>
 
@@ -922,7 +924,7 @@
           </button>
         </div>
 
-        <div class="panel">
+        <div class="panel tilt-3d">
           <div class="ledger-head">
             <div>
               <div class="ledger-title">Today's Expo</div>
@@ -930,6 +932,7 @@
             </div>
             <div class="ledger-status" id="qsRemain" style="color:var(--green)">2000 KCAL LEFT</div>
           </div>
+          <div id="todayPacePill" style="display:none;margin-bottom:0.75rem;padding:0.55rem 0.85rem;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);font-size:0.8rem;align-items:center;justify-content:space-between;gap:0.65rem;flex-wrap:wrap"></div>
 
           <div class="budget-card">
             <div class="ring-box">
@@ -1010,8 +1013,35 @@
         <div id="historyList"></div>
       </section>
 
-      <!-- STATS TAB -->
+      <!-- STATS & PROGRESS TAB -->
       <section class="tab-view" id="tabStats">
+        <div class="panel tilt-3d" id="progressTrackerPanel">
+          <div class="panel-head" style="margin-bottom:0.75rem">
+            <div>
+              <div class="panel-title">Weekly &amp; Monthly Progress Tracker</div>
+              <div class="panel-sub" id="progTrackerSub">Log weigh-ins to track progress against your target pace</div>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+              <button class="btn-ui" type="button" onclick="openEditOnboarding()">Update Plan</button>
+              <button class="btn-ui btn-ui-primary" type="button" onclick="openWeightModal()">+ Log Weight</button>
+            </div>
+          </div>
+          <div class="tabular-strip cols-4" style="margin-bottom:0.85rem">
+            <div class="tabular-cell"><div class="tabular-cell-goal" style="margin-bottom:0.15rem">Start Weight</div><div class="tabular-cell-val num" id="progStartWt">--</div></div>
+            <div class="tabular-cell"><div class="tabular-cell-goal" style="margin-bottom:0.15rem">Current Weight</div><div class="tabular-cell-val num" id="progCurWt">--</div></div>
+            <div class="tabular-cell"><div class="tabular-cell-goal" style="margin-bottom:0.15rem">Target Goal</div><div class="tabular-cell-val num" id="progTargetWt" style="color:var(--green)">--</div></div>
+            <div class="tabular-cell"><div class="tabular-cell-goal" style="margin-bottom:0.15rem">Target Pace</div><div class="tabular-cell-val num" id="progPaceLbl">--</div></div>
+          </div>
+          <div style="margin-bottom:0.85rem">
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.35rem">
+              <span style="font-weight:600" id="progDeltaLbl">No weigh-ins yet</span>
+              <span class="num" style="color:var(--text-3)" id="progMonthProj">Monthly goal: --</span>
+            </div>
+            <div class="macro-track" style="height:8px"><div class="macro-fill" id="progGoalBar" style="width:0%;background:var(--green)"></div></div>
+          </div>
+          <div id="weightHistoryList" style="display:flex;flex-direction:column;gap:0.45rem"></div>
+        </div>
+
         <div class="panel">
           <div class="panel-head" style="margin-bottom:0.6rem">
             <div class="panel-title">7-Day Summary</div>
@@ -1165,6 +1195,17 @@
         <div class="panel">
           <div class="panel-head">
             <div>
+              <div class="panel-title">Personal Blueprint &amp; Setup</div>
+              <div class="panel-sub" id="profPlanSummary">Calibrate age, height, weight, diet, and weekly pace</div>
+            </div>
+            <button class="btn-ui btn-ui-primary" type="button" onclick="openEditOnboarding()">Re-run Setup</button>
+          </div>
+          <div id="profBlueprintTags" style="display:flex;flex-wrap:wrap;gap:0.45rem"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
               <div class="panel-title">Daily Calorie &amp; Macro Targets</div>
               <div class="panel-sub">Syncs to your account</div>
             </div>
@@ -1282,6 +1323,29 @@
   </div>
 </div>
 
+<!-- LOG WEIGHT CHECK-IN MODAL -->
+<div class="modal-backdrop" id="weightModal" onclick="if(event.target===this) closeWeightModal()">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="weightModalTitle">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <h2 id="weightModalTitle" style="font-size:1.08rem;font-weight:700">Log Weight Check-In</h2>
+      <button class="icon-btn" type="button" onclick="closeWeightModal()" aria-label="Close weight modal">
+        <span class="icon" style="width:15px;height:15px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
+      </button>
+    </div>
+    <form onsubmit="event.preventDefault(); saveWeightEntry();">
+      <div class="form-grid-2" style="margin-bottom:0.8rem">
+        <div><label class="field-lbl" for="wtValueInput">Weight (kg)</label><input class="field-ctrl num" id="wtValueInput" type="number" min="25" max="350" step="0.1" required/></div>
+        <div><label class="field-lbl" for="wtDateInput">Date</label><input class="field-ctrl num" id="wtDateInput" type="date" required/></div>
+      </div>
+      <div style="margin-bottom:1rem">
+        <label class="field-lbl" for="wtNoteInput">Optional Note</label>
+        <input class="field-ctrl" id="wtNoteInput" type="text" placeholder="e.g. Morning fasted check-in"/>
+      </div>
+      <button class="btn-ui btn-ui-primary" type="submit" style="width:100%;padding:0.82rem">Save Check-In</button>
+    </form>
+  </div>
+</div>
+
 <script>
 const GLASS_ML = 250;
 const DROP_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>';
@@ -1308,6 +1372,9 @@ let _meals = [];
 let _scans = [];
 let _goals = { cal: 2000, prot: 150, carb: 250, fat: 65 };
 let _waterByDate = {};
+let _onboarding = null;
+let _onboardingCompleted = false;
+let _weightLogs = [];
 
 const TODAY = () => window.ntLocalToday();
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -1395,6 +1462,9 @@ async function loadUserData() {
       _scans = d.scans || [];
       _goals = d.goals || { cal: 2000, prot: 150, carb: 250, fat: 65 };
       _waterByDate = d.waterByDate || {};
+      _onboarding = d.onboarding || null;
+      _onboardingCompleted = Boolean(d.onboardingCompleted);
+      _weightLogs = Array.isArray(d.weightLogs) ? d.weightLogs : [];
       if (d.waterGoalLitres) localStorage.setItem("nt_water_litres", d.waterGoalLitres);
       if (d.waterGoalGlasses) localStorage.setItem("nt_water_glasses", d.waterGoalGlasses);
       if (_waterByDate[TODAY()] !== undefined) {
@@ -1403,6 +1473,107 @@ async function loadUserData() {
     }
   } catch (e) {
     console.warn("Firestore load error:", e);
+  }
+}
+
+async function applyOnboardingPlan(payload, computedPlan) {
+  const plan = computedPlan || (typeof window.ntComputePlan === "function" ? window.ntComputePlan(payload) : null);
+  if (!plan) return;
+  _onboarding = payload;
+  _onboardingCompleted = true;
+  _goals = { cal: plan.cal, prot: plan.prot, carb: plan.carb, fat: plan.fat };
+  localStorage.setItem("nt_water_litres", plan.waterLitres);
+  localStorage.setItem("nt_water_glasses", plan.waterGlasses);
+  if (!_weightLogs.length && payload.weightKg) {
+    _weightLogs = [{ date: TODAY(), weightKg: payload.weightKg, note: "Starting weight" }];
+  }
+  if (CU && !isDemoMode && window.ntDb) {
+    try {
+      await window.ntDb.collection("users").doc(CU.uid).set(
+        {
+          onboardingCompleted: true,
+          onboarding: payload,
+          goals: _goals,
+          waterGoalLitres: plan.waterLitres,
+          waterGoalGlasses: plan.waterGlasses,
+          weightLogs: _weightLogs
+        },
+        { merge: true }
+      );
+    } catch (e) {
+      console.warn("Onboarding save error:", e);
+    }
+  }
+  if (typeof window.ntClearOnboardingDraft === "function") window.ntClearOnboardingDraft();
+}
+
+function openEditOnboarding() {
+  if (typeof window.ntOpenOnboarding !== "function") return;
+  window.ntOpenOnboarding({
+    allowClose: true,
+    initialData: _onboarding || undefined,
+    finishLabel: "Save Updated Plan",
+    onComplete: async (payload, plan) => {
+      await applyOnboardingPlan(payload, plan);
+      initApp();
+      showToast("Personal blueprint updated");
+    }
+  });
+}
+
+function openWeightModal() {
+  const latest = _weightLogs.length ? _weightLogs[_weightLogs.length - 1].weightKg : (_onboarding && _onboarding.weightKg) || 70;
+  document.getElementById("wtValueInput").value = latest;
+  document.getElementById("wtDateInput").value = TODAY();
+  document.getElementById("wtNoteInput").value = "";
+  document.getElementById("weightModal").classList.add("open");
+}
+function closeWeightModal() {
+  document.getElementById("weightModal").classList.remove("open");
+}
+async function saveWeightEntry() {
+  const wt = parseFloat(document.getElementById("wtValueInput").value);
+  const dt = document.getElementById("wtDateInput").value || TODAY();
+  const note = document.getElementById("wtNoteInput").value.trim();
+  if (!wt || wt < 25 || wt > 350) {
+    showToast("Enter a valid weight (25–350 kg)");
+    return;
+  }
+  const rounded = Math.round(wt * 10) / 10;
+  const filtered = _weightLogs.filter((w) => w.date !== dt);
+  filtered.push({ date: dt, weightKg: rounded, note });
+  filtered.sort((a, b) => a.date.localeCompare(b.date));
+  _weightLogs = filtered;
+  if (_onboarding) {
+    _onboarding = { ..._onboarding, weightKg: rounded };
+  }
+  if (CU && !isDemoMode && window.ntDb) {
+    try {
+      const updatePayload = { weightLogs: _weightLogs };
+      if (_onboarding) updatePayload.onboarding = _onboarding;
+      await window.ntDb.collection("users").doc(CU.uid).set(updatePayload, { merge: true });
+    } catch (e) {
+      console.warn("Weight save error:", e);
+    }
+  }
+  closeWeightModal();
+  renderToday();
+  renderStats();
+  renderProfile();
+  showToast("Weight check-in saved");
+}
+
+function renderProgressSummary() {
+  const pill = document.getElementById("todayPacePill");
+  if (pill) {
+    if (_onboarding) {
+      const curW = _weightLogs.length ? _weightLogs[_weightLogs.length - 1].weightKg : _onboarding.weightKg;
+      const paceStr = _onboarding.weeklyPaceKg > 0 ? `+${_onboarding.weeklyPaceKg}` : `${_onboarding.weeklyPaceKg}`;
+      pill.style.display = "flex";
+      pill.innerHTML = `<span><strong>Goal:</strong> ${cap(_onboarding.goalType || "cut")} · <span class="num">${paceStr} kg/wk</span> · Current <span class="num">${curW} kg</span> → <span class="num">${_onboarding.targetWeightKg} kg</span></span><button class="btn-ui" type="button" style="padding:0.2rem 0.6rem;font-size:0.74rem" onclick="switchTab('stats')">Progress</button>`;
+    } else {
+      pill.style.display = "none";
+    }
   }
 }
 
@@ -1431,7 +1602,22 @@ async function loginSuccess(firebaseUser) {
   }
   CU = { ...profile, uid: firebaseUser.uid, email };
   await loadUserData();
+  const draft = typeof window.ntLoadOnboardingDraft === "function" ? window.ntLoadOnboardingDraft() : null;
+  if (!_onboardingCompleted && draft && draft.completedAt && typeof window.ntComputePlan === "function") {
+    await applyOnboardingPlan(draft, window.ntComputePlan(draft));
+  }
   initApp();
+  if (!isDemoMode && !_onboardingCompleted && typeof window.ntOpenOnboarding === "function") {
+    window.ntOpenOnboarding({
+      allowClose: false,
+      finishLabel: "Save Plan & Start Tracking",
+      onComplete: async (payload, plan) => {
+        await applyOnboardingPlan(payload, plan);
+        initApp();
+        showToast("Your NutriTrac plan is live");
+      }
+    });
+  }
 }
 
 function initDemoData() {
@@ -1466,9 +1652,11 @@ function initApp() {
 
   applyTheme();
   renderStreak();
+  renderProgressSummary();
   const initialTab = ["today", "history", "stats", "scanner", "profile"].includes(urlParams.get("tab")) ? urlParams.get("tab") : "today";
   switchTab(initialTab);
   renderScanHistory();
+  if (typeof window.ntInitTiltCards === "function") window.ntInitTiltCards(".tilt-3d");
 }
 
 function askLogout() {
@@ -1632,6 +1820,7 @@ function renderToday() {
 
   renderStreak();
   initWater();
+  renderProgressSummary();
 
   const cont = document.getElementById("todayMeals");
   if (!meals.length) {
@@ -1796,7 +1985,51 @@ function renderHistory() {
 }
 
 // Stats
+function renderProgressPanel() {
+  const ob = _onboarding || {};
+  const logs = _weightLogs || [];
+  const startW = ob.startWeightKg || (logs.length ? logs[0].weightKg : null);
+  const curW = logs.length ? logs[logs.length - 1].weightKg : ob.weightKg || null;
+  const targetW = ob.targetWeightKg || null;
+  const wPace = typeof ob.weeklyPaceKg === "number" ? ob.weeklyPaceKg : 0;
+  const mPace = typeof ob.monthlyPaceKg === "number" ? ob.monthlyPaceKg : Math.round(wPace * 4 * 10) / 10;
+
+  document.getElementById("progStartWt").textContent = startW ? `${startW} kg` : "--";
+  document.getElementById("progCurWt").textContent = curW ? `${curW} kg` : "--";
+  document.getElementById("progTargetWt").textContent = targetW ? `${targetW} kg` : "--";
+  document.getElementById("progPaceLbl").textContent = wPace ? `${wPace > 0 ? "+" : ""}${wPace} kg/wk` : "Maintain";
+  document.getElementById("progMonthProj").textContent = `Monthly target: ${mPace > 0 ? "+" : ""}${mPace} kg / month`;
+
+  let pct = 0;
+  let deltaMsg = "Log your first weigh-in to measure progress";
+  if (startW && curW) {
+    const diff = Math.round((curW - startW) * 10) / 10;
+    deltaMsg = diff === 0 ? "At starting weight" : `${diff > 0 ? "+" : ""}${diff} kg since start`;
+    if (targetW && Math.abs(targetW - startW) > 0.05) {
+      pct = Math.max(0, Math.min(100, Math.round(((curW - startW) / (targetW - startW)) * 100)));
+    } else if (curW) {
+      pct = 100;
+    }
+  }
+  document.getElementById("progDeltaLbl").textContent = deltaMsg;
+  document.getElementById("progGoalBar").style.width = `${pct}%`;
+
+  const listEl = document.getElementById("weightHistoryList");
+  if (!logs.length) {
+    listEl.innerHTML = `<div style="font-size:0.82rem;color:var(--text-3)">No check-ins recorded yet. Tap <strong>+ Log Weight</strong> to save a weekly check-in.</div>`;
+  } else {
+    listEl.innerHTML = [...logs]
+      .reverse()
+      .slice(0, 6)
+      .map(
+        (entry) => `<div class="setting-row"><span><strong class="num">${entry.date}</strong>${entry.note ? ` · ${window.ntEscapeHtml(entry.note)}` : ""}</span><strong class="num">${entry.weightKg} kg</strong></div>`
+      )
+      .join("");
+  }
+}
+
 function renderStats() {
+  renderProgressPanel();
   const goal = getGoal();
   document.getElementById("statsGoalLbl").textContent = goal;
   const days7 = [];
@@ -2204,6 +2437,31 @@ function renderProfile() {
   document.getElementById("goalFatInput").value = getFat();
   document.getElementById("profileWaterLitres").value = getWaterGoalLitres().toFixed(2).replace(".00", "").replace(/(\.\d)0$/, "$1");
   document.getElementById("profileWaterGlasses").textContent = getWaterGoalGlasses();
+  const sum = document.getElementById("profPlanSummary");
+  const tags = document.getElementById("profBlueprintTags");
+  if (sum && tags) {
+    if (_onboarding) {
+      const dietTxt = _onboarding.dietType === "non-veg" ? `Non-Veg (${_onboarding.nonVegFrequency} d/wk)` : cap(_onboarding.dietType || "");
+      sum.textContent = `Goal: ${cap(_onboarding.goalType || "cut")} · Weekly pace ${_onboarding.weeklyPaceKg > 0 ? "+" : ""}${_onboarding.weeklyPaceKg} kg/wk`;
+      tags.innerHTML = [
+        `Age ${_onboarding.age}`,
+        `${_onboarding.heightCm} cm`,
+        `${_onboarding.weightKg} kg → ${_onboarding.targetWeightKg} kg`,
+        dietTxt,
+        `Activity: ${cap(_onboarding.activityLevel || "moderate")}`
+      ]
+        .map((t) => `<span class="course-stamp course-lunch">${window.ntEscapeHtml(t)}</span>`)
+        .join("");
+      const bh = document.getElementById("bmiHeight");
+      const bw = document.getElementById("bmiWeight");
+      if (bh && !bh.value) bh.value = _onboarding.heightCm;
+      if (bw && !bw.value) bw.value = _onboarding.weightKg;
+      calcBMI();
+    } else {
+      sum.textContent = "Not calibrated yet — run the interactive setup to personalize your targets";
+      tags.innerHTML = "";
+    }
+  }
 }
 
 async function saveMacroGoals() {
