@@ -14,6 +14,7 @@
     goalType: "cut",
     activityLevel: "moderate",
     dailyWaterLitres: 2.25,
+    waterGlassMl: 250,
     weeklyPaceKg: -0.5,
     monthlyPaceKg: -2.0
   };
@@ -68,7 +69,8 @@
     const carb = Math.round(Math.max(60, (cal - prot * 4 - fat * 9) / 4));
 
     const waterLitres = clamp(Math.round((Number(state.dailyWaterLitres) || 2.25) * 4) / 4, 1.0, 4.5);
-    const waterGlasses = clamp(Math.round((waterLitres * 1000) / 250), 4, 18);
+    const waterGlassMl = [250, 500, 750, 1000].includes(Number(state.waterGlassMl)) ? Number(state.waterGlassMl) : 250;
+    const waterGlasses = clamp(Math.round((waterLitres * 1000) / waterGlassMl), 1, 20);
 
     const targetWeightKg = clamp(
       Math.round((weightKg + weeklyPaceKg * 12) * 10) / 10,
@@ -84,6 +86,7 @@
       carb,
       fat,
       waterLitres,
+      waterGlassMl,
       waterGlasses,
       weeklyPaceKg,
       monthlyPaceKg,
@@ -412,11 +415,19 @@
           </div>`;
       } else if (stepIdx === 5) {
         const waterPct = Math.min(96, Math.round(((state.dailyWaterLitres - 0.5) / 4.0) * 100));
-        const glasses = Math.round((state.dailyWaterLitres * 1000) / 250);
+        const glassMl = [250, 500, 750, 1000].includes(Number(state.waterGlassMl)) ? Number(state.waterGlassMl) : 250;
+        const glasses = Math.max(1, Math.round((state.dailyWaterLitres * 1000) / glassMl));
+        const glassLbl = glassMl === 1000 ? "1L" : `${glassMl}ml`;
+        const sizes = [
+          { ml: 250, label: "250 ml", sub: "Standard glass" },
+          { ml: 500, label: "500 ml", sub: "Tall glass / bottle" },
+          { ml: 750, label: "750 ml", sub: "Gym shaker / flask" },
+          { ml: 1000, label: "1 Liter", sub: "1L water bottle" }
+        ];
         bodyHtml = `
           <div class="ob-kicker">Step 6 of ${TOTAL_STEPS} · Daily Hydration</div>
           <h2 class="ob-title">How much water do you drink daily?</h2>
-          <p class="ob-sub">Slide to set your daily hydration target—we convert this into 250ml glasses on your dashboard.</p>
+          <p class="ob-sub">Pick your daily target and your preferred glass or bottle size (250ml up to 1L).</p>
           <div class="ob-water-viz">
             <div class="ob-water-vessel" aria-hidden="true">
               <div class="ob-water-level" id="obWaterFill" style="height:${waterPct}%"></div>
@@ -424,13 +435,24 @@
             <div style="flex:1">
               <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.6rem">
                 <span class="ob-picker-val num" id="obWaterVal" style="color:var(--blue)">${state.dailyWaterLitres} L / day</span>
-                <span class="num" id="obWaterGlassLbl" style="font-weight:700;color:var(--text-2)">${glasses} glasses (250ml)</span>
+                <span class="num" id="obWaterGlassLbl" style="font-weight:700;color:var(--text-2)">${glasses} × ${glassLbl}</span>
               </div>
               <input type="range" id="obWaterRange" min="1.0" max="4.5" step="0.25" value="${state.dailyWaterLitres}" style="width:100%;accent-color:var(--blue);cursor:pointer"/>
               <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-3);margin-top:0.3rem">
                 <span>1.0 L</span><span>2.5 L (Recommended)</span><span>4.5 L</span>
               </div>
             </div>
+          </div>
+          <div class="field-label" style="margin-top:1.15rem;margin-bottom:0.45rem">Container / Glass Capacity</div>
+          <div class="ob-option-grid" style="margin-top:0">
+            ${sizes
+              .map(
+                (sz) => `<button class="ob-option-card${glassMl === sz.ml ? " selected" : ""}" type="button" data-glassml="${sz.ml}">
+                  <div class="ob-option-title num" style="font-size:0.95rem">${sz.label}</div>
+                  <div class="ob-option-desc">${sz.sub}</div>
+                </button>`
+              )
+              .join("")}
           </div>`;
       } else if (stepIdx === 6) {
         let paceChoices;
@@ -499,7 +521,7 @@
             <div class="ob-blueprint-cell">
               <div class="field-label">Daily Water</div>
               <div class="num" style="font-size:1.5rem;font-weight:800;color:var(--blue)">${computed.waterLitres} L</div>
-              <div style="font-size:0.76rem;color:var(--text-3)">${computed.waterGlasses} glasses</div>
+              <div style="font-size:0.76rem;color:var(--text-3)">${computed.waterGlasses} × ${computed.waterGlassMl === 1000 ? "1L" : computed.waterGlassMl + "ml"}</div>
             </div>
             <div class="ob-blueprint-cell">
               <div class="field-label">Weekly Pace</div>
@@ -639,12 +661,23 @@
         });
       } else if (stepIdx === 5) {
         const range = document.getElementById("obWaterRange");
+        const updateWaterText = () => {
+          const gMl = [250, 500, 750, 1000].includes(Number(state.waterGlassMl)) ? Number(state.waterGlassMl) : 250;
+          const glasses = Math.max(1, Math.round((state.dailyWaterLitres * 1000) / gMl));
+          const lbl = gMl === 1000 ? "1L" : `${gMl}ml`;
+          document.getElementById("obWaterVal").textContent = `${state.dailyWaterLitres} L / day`;
+          document.getElementById("obWaterGlassLbl").textContent = `${glasses} × ${lbl}`;
+          document.getElementById("obWaterFill").style.height = `${Math.min(96, Math.round(((state.dailyWaterLitres - 0.5) / 4.0) * 100))}%`;
+        };
         range.addEventListener("input", () => {
           state.dailyWaterLitres = parseFloat(range.value);
-          const glasses = Math.round((state.dailyWaterLitres * 1000) / 250);
-          document.getElementById("obWaterVal").textContent = `${state.dailyWaterLitres} L / day`;
-          document.getElementById("obWaterGlassLbl").textContent = `${glasses} glasses (250ml)`;
-          document.getElementById("obWaterFill").style.height = `${Math.min(96, Math.round(((state.dailyWaterLitres - 0.5) / 4.0) * 100))}%`;
+          updateWaterText();
+        });
+        overlay.querySelectorAll("[data-glassml]").forEach((btn) => {
+          btn.onclick = () => {
+            state.waterGlassMl = parseInt(btn.dataset.glassml, 10) || 250;
+            render();
+          };
         });
       } else if (stepIdx === 6) {
         overlay.querySelectorAll("[data-pace]").forEach((btn) => {

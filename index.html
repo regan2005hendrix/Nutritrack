@@ -1086,12 +1086,18 @@
         <div class="hydration-demo reveal">
           <div class="hd-top">
             <span class="hd-title">Hydration Cadence (Interactive Preview)</span>
-            <span class="hd-count" id="demoWaterCount"><span class="num">5 / 8</span> glasses (<span class="num">1.25L</span>)</span>
+            <span class="hd-count" id="demoWaterCount"><span class="num">5 / 8</span> (<span class="num">1.25L</span>)</span>
           </div>
-          <p class="hd-note">Tap glasses to log 250ml increments against your custom daily target.</p>
+          <p class="hd-note">Choose your glass or bottle size (250ml to 1L) and tap to log servings.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.85rem" id="demoGlassSizes" role="group" aria-label="Preview container capacity">
+            <button class="dish-pill active" type="button" onclick="setDemoGlassMl(250, this)">250ml</button>
+            <button class="dish-pill" type="button" onclick="setDemoGlassMl(500, this)">500ml</button>
+            <button class="dish-pill" type="button" onclick="setDemoGlassMl(750, this)">750ml</button>
+            <button class="dish-pill" type="button" onclick="setDemoGlassMl(1000, this)">1L</button>
+          </div>
           <div class="hd-glasses" id="demoGlasses"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--text-3)">
-            <span>250ml per glass · synced daily</span>
+            <span id="demoGlassPerServing">250ml per serving · synced daily</span>
             <button type="button" onclick="renderDemoWater(0)" style="background:none;border:none;color:var(--accent);font-weight:700;cursor:pointer">Reset preview</button>
           </div>
         </div>
@@ -1460,15 +1466,27 @@ function switchSpecTab(tab, btn) {
 
 // Interactive Water Preview
 let demoWater = 5;
+let demoGlassMl = 250;
+function setDemoGlassMl(ml, btn) {
+  const prevMl = demoGlassMl;
+  demoGlassMl = ml;
+  document.querySelectorAll("#demoGlassSizes .dish-pill").forEach((b) => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  const total = Math.max(2, Math.round(2000 / demoGlassMl));
+  const nextCount = Math.min(total, Math.round((demoWater * prevMl) / demoGlassMl));
+  document.getElementById("demoGlassPerServing").textContent = `${demoGlassMl === 1000 ? "1L" : demoGlassMl + "ml"} per serving · synced daily`;
+  renderDemoWater(nextCount);
+}
 function renderDemoWater(val) {
-  demoWater = Math.max(0, Math.min(8, val));
+  const total = Math.max(2, Math.round(2000 / demoGlassMl));
+  demoWater = Math.max(0, Math.min(total, val));
   const cont = document.getElementById("demoGlasses");
-  cont.innerHTML = Array.from({ length: 8 }, (_, i) => {
+  cont.innerHTML = Array.from({ length: total }, (_, i) => {
     const filled = i < demoWater;
-    return `<button class="hd-glass${filled ? " filled" : ""}" type="button" onclick="toggleDemoWater(${i + 1})" aria-label="Glass ${i + 1} (${(i + 1) * 250}ml)">${DROP_SVG}</button>`;
+    return `<button class="hd-glass${filled ? " filled" : ""}" type="button" onclick="toggleDemoWater(${i + 1})" aria-label="Serving ${i + 1} (${((i + 1) * demoGlassMl / 1000).toFixed(2)}L)">${DROP_SVG}</button>`;
   }).join("");
   document.getElementById("demoWaterCount").innerHTML =
-    `<span class="num">${demoWater} / 8</span> glasses (<span class="num">${(demoWater * 0.25).toFixed(2)}L</span>)`;
+    `<span class="num">${demoWater} / ${total}</span> (<span class="num">${((demoWater * demoGlassMl) / 1000).toFixed(2)}L</span>)`;
 }
 function toggleDemoWater(n) {
   renderDemoWater(demoWater === n ? n - 1 : n);

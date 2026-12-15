@@ -17,6 +17,7 @@ rules_version = '2';
 //   - waterByDate: map (optional, max 3660 entries) - Daily water intake keyed by YYYY-MM-DD
 //   - waterGoalLitres: number (optional, 0..50) - Daily water goal in litres
 //   - waterGoalGlasses: number (optional, 0..100) - Daily water goal in glasses
+//   - waterGlassMl: number (optional, 100..2000) - User's chosen water container size in ml
 //   - onboardingCompleted: bool (optional) - Whether user completed onboarding
 //   - onboarding: map (optional, restricted keys) - Onboarding profile & goal inputs:
 //       - age: number (optional, 10..120)
@@ -166,6 +167,7 @@ service cloud.firestore {
           'waterByDate',
           'waterGoalLitres',
           'waterGoalGlasses',
+          'waterGlassMl',
           'onboardingCompleted',
           'onboarding',
           'weightLogs'
@@ -193,6 +195,10 @@ service cloud.firestore {
           (data.waterGoalGlasses is number &&
            data.waterGoalGlasses >= 0 &&
            data.waterGoalGlasses <= 100)) &&
+        (!('waterGlassMl' in data) ||
+          (data.waterGlassMl is number &&
+           data.waterGlassMl >= 100 &&
+           data.waterGlassMl <= 2000)) &&
         (!('onboardingCompleted' in data) || data.onboardingCompleted is bool) &&
         (!('onboarding' in data) || isValidOnboarding(data.onboarding)) &&
         (!('weightLogs' in data) || isValidList(data.weightLogs, 1000));
