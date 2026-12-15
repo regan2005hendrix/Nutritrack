@@ -840,7 +840,8 @@
   }
   @media (max-width: 600px) {
     .app-topbar { padding: 0 0.85rem; }
-    .topbar-divider, .topbar-context { display: none; }
+    .topbar-sub { display: none; }
+    .topbar-title { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
     .budget-card { flex-direction: column; align-items: stretch; gap: 1rem; }
     .ring-box { margin: 0 auto; }
     .section-bar { flex-wrap: wrap; }
@@ -852,7 +853,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-init.js"></script>
-<script src="scene3d.js"></script>
 <script src="onboarding.js"></script>
 </head>
 <body>
@@ -924,7 +924,7 @@
           </button>
         </div>
 
-        <div class="panel tilt-3d">
+        <div class="panel">
           <div class="ledger-head">
             <div>
               <div class="ledger-title">Today's Expo</div>
@@ -1015,7 +1015,7 @@
 
       <!-- STATS & PROGRESS TAB -->
       <section class="tab-view" id="tabStats">
-        <div class="panel tilt-3d" id="progressTrackerPanel">
+        <div class="panel" id="progressTrackerPanel">
           <div class="panel-head" style="margin-bottom:0.75rem">
             <div>
               <div class="panel-title">Weekly &amp; Monthly Progress Tracker</div>
@@ -1039,6 +1039,7 @@
             </div>
             <div class="macro-track" style="height:8px"><div class="macro-fill" id="progGoalBar" style="width:0%;background:var(--green)"></div></div>
           </div>
+          <div id="weightTrendChart" style="margin-bottom:0.85rem"></div>
           <div id="weightHistoryList" style="display:flex;flex-direction:column;gap:0.45rem"></div>
         </div>
 
@@ -1334,14 +1335,14 @@
     </div>
     <form onsubmit="event.preventDefault(); saveWeightEntry();">
       <div class="form-grid-2" style="margin-bottom:0.8rem">
-        <div><label class="field-lbl" for="wtValueInput">Weight (kg)</label><input class="field-ctrl num" id="wtValueInput" type="number" min="25" max="350" step="0.1" required/></div>
+        <div><label class="field-lbl" for="wtValueInput" id="wtValueLbl">Weight (kg)</label><input class="field-ctrl num" id="wtValueInput" type="number" min="25" max="770" step="0.1" required/></div>
         <div><label class="field-lbl" for="wtDateInput">Date</label><input class="field-ctrl num" id="wtDateInput" type="date" required/></div>
       </div>
       <div style="margin-bottom:1rem">
         <label class="field-lbl" for="wtNoteInput">Optional Note</label>
         <input class="field-ctrl" id="wtNoteInput" type="text" placeholder="e.g. Morning fasted check-in"/>
       </div>
-      <button class="btn-ui btn-ui-primary" type="submit" style="width:100%;padding:0.82rem">Save Check-In</button>
+      <button class="btn-ui btn-ui-primary" id="weightSaveBtn" type="submit" style="width:100%;padding:0.82rem">Save Check-In</button>
     </form>
   </div>
 </div>
@@ -1476,6 +1477,20 @@ async function loadUserData() {
   }
 }
 
+const isImp = () => Boolean(_onboarding && _onboarding.unitSystem === "imperial");
+const fmtW = (kg) => {
+  if (kg == null || isNaN(kg)) return "--";
+  return isImp() ? `${Math.round(kg * 2.20462 * 10) / 10} lbs` : `${Math.round(kg * 10) / 10} kg`;
+};
+const fmtH = (cm) => {
+  if (cm == null || isNaN(cm)) return "--";
+  if (isImp()) {
+    const t = Math.round(cm / 2.54);
+    return `${Math.floor(t / 12)}'${t % 12}"`;
+  }
+  return `${Math.round(cm)} cm`;
+};
+
 async function applyOnboardingPlan(payload, computedPlan) {
   const plan = computedPlan || (typeof window.ntComputePlan === "function" ? window.ntComputePlan(payload) : null);
   if (!plan) return;
@@ -1484,8 +1499,17 @@ async function applyOnboardingPlan(payload, computedPlan) {
   _goals = { cal: plan.cal, prot: plan.prot, carb: plan.carb, fat: plan.fat };
   localStorage.setItem("nt_water_litres", plan.waterLitres);
   localStorage.setItem("nt_water_glasses", plan.waterGlasses);
-  if (!_weightLogs.length && payload.weightKg) {
-    _weightLogs = [{ date: TODAY(), weightKg: payload.weightKg, note: "Starting weight" }];
+  if (payload.weightKg) {
+    const todayStr = TODAY();
+    const lastW = _weightLogs.length ? _weightLogs[_weightLogs.length - 1].weightKg : null;
+    if (!_weightLogs.length) {
+      _weightLogs = [{ date: todayStr, weightKg: payload.weightKg, note: "Starting weight" }];
+    } else if (lastW !== payload.weightKg) {
+      const nextLogs = _weightLogs.filter((w) => w.date !== todayStr);
+      nextLogs.push({ date: todayStr, weightKg: payload.weightKg, note: "Updated setup" });
+      nextLogs.sort((a, b) => a.date.localeCompare(b.date));
+      _weightLogs = nextLogs;
+    }
   }
   if (CU && !isDemoMode && window.ntDb) {
     try {
@@ -1522,9 +1546,16 @@ function openEditOnboarding() {
 }
 
 function openWeightModal() {
-  const latest = _weightLogs.length ? _weightLogs[_weightLogs.length - 1].weightKg : (_onboarding && _onboarding.weightKg) || 70;
-  document.getElementById("wtValueInput").value = latest;
-  document.getElementById("wtDateInput").value = TODAY();
+  const latestKg = _weightLogs.length ? _weightLogs[_weightLogs.length - 1].weightKg : (_onboarding && _onboarding.weightKg) || 70;
+  const imp = isImp();
+  document.getElementById("wtValueLbl").textContent = imp ? "Weight (lbs)" : "Weight (kg)";
+  const inp = document.getElementById("wtValueInput");
+  inp.min = imp ? "55" : "25";
+  inp.max = imp ? "770" : "350";
+  inp.value = imp ? Math.round(latestKg * 2.20462 * 10) / 10 : latestKg;
+  const dtInp = document.getElementById("wtDateInput");
+  dtInp.max = TODAY();
+  dtInp.value = TODAY();
   document.getElementById("wtNoteInput").value = "";
   document.getElementById("weightModal").classList.add("open");
 }
@@ -1532,35 +1563,43 @@ function closeWeightModal() {
   document.getElementById("weightModal").classList.remove("open");
 }
 async function saveWeightEntry() {
-  const wt = parseFloat(document.getElementById("wtValueInput").value);
+  const rawWt = parseFloat(document.getElementById("wtValueInput").value);
   const dt = document.getElementById("wtDateInput").value || TODAY();
   const note = document.getElementById("wtNoteInput").value.trim();
-  if (!wt || wt < 25 || wt > 350) {
-    showToast("Enter a valid weight (25–350 kg)");
+  const imp = isImp();
+  const kgVal = imp ? rawWt / 2.20462 : rawWt;
+  if (!rawWt || kgVal < 25 || kgVal > 350) {
+    showToast(imp ? "Enter a valid weight (55–770 lbs)" : "Enter a valid weight (25–350 kg)");
     return;
   }
-  const rounded = Math.round(wt * 10) / 10;
-  const filtered = _weightLogs.filter((w) => w.date !== dt);
-  filtered.push({ date: dt, weightKg: rounded, note });
-  filtered.sort((a, b) => a.date.localeCompare(b.date));
-  _weightLogs = filtered;
-  if (_onboarding) {
-    _onboarding = { ..._onboarding, weightKg: rounded };
-  }
-  if (CU && !isDemoMode && window.ntDb) {
-    try {
-      const updatePayload = { weightLogs: _weightLogs };
-      if (_onboarding) updatePayload.onboarding = _onboarding;
-      await window.ntDb.collection("users").doc(CU.uid).set(updatePayload, { merge: true });
-    } catch (e) {
-      console.warn("Weight save error:", e);
+  const btn = document.getElementById("weightSaveBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+  try {
+    const rounded = Math.round(kgVal * 10) / 10;
+    const filtered = _weightLogs.filter((w) => w.date !== dt);
+    filtered.push({ date: dt, weightKg: rounded, note });
+    filtered.sort((a, b) => a.date.localeCompare(b.date));
+    _weightLogs = filtered;
+    if (_onboarding) {
+      _onboarding = { ..._onboarding, weightKg: rounded };
     }
+    if (CU && !isDemoMode && window.ntDb) {
+      try {
+        const updatePayload = { weightLogs: _weightLogs };
+        if (_onboarding) updatePayload.onboarding = _onboarding;
+        await window.ntDb.collection("users").doc(CU.uid).set(updatePayload, { merge: true });
+      } catch (e) {
+        console.warn("Weight save error:", e);
+      }
+    }
+    closeWeightModal();
+    renderToday();
+    renderStats();
+    renderProfile();
+    showToast("Weight check-in saved");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Save Check-In"; }
   }
-  closeWeightModal();
-  renderToday();
-  renderStats();
-  renderProfile();
-  showToast("Weight check-in saved");
 }
 
 function renderProgressSummary() {
@@ -1568,9 +1607,11 @@ function renderProgressSummary() {
   if (pill) {
     if (_onboarding) {
       const curW = _weightLogs.length ? _weightLogs[_weightLogs.length - 1].weightKg : _onboarding.weightKg;
-      const paceStr = _onboarding.weeklyPaceKg > 0 ? `+${_onboarding.weeklyPaceKg}` : `${_onboarding.weeklyPaceKg}`;
+      const paceVal = isImp() ? Math.round(_onboarding.weeklyPaceKg * 2.20462 * 10) / 10 : _onboarding.weeklyPaceKg;
+      const unitLbl = isImp() ? "lbs/wk" : "kg/wk";
+      const paceStr = paceVal > 0 ? `+${paceVal}` : `${paceVal}`;
       pill.style.display = "flex";
-      pill.innerHTML = `<span><strong>Goal:</strong> ${cap(_onboarding.goalType || "cut")} · <span class="num">${paceStr} kg/wk</span> · Current <span class="num">${curW} kg</span> → <span class="num">${_onboarding.targetWeightKg} kg</span></span><button class="btn-ui" type="button" style="padding:0.2rem 0.6rem;font-size:0.74rem" onclick="switchTab('stats')">Progress</button>`;
+      pill.innerHTML = `<span><strong>Goal:</strong> ${cap(_onboarding.goalType || "cut")} · <span class="num">${paceStr} ${unitLbl}</span> · Current <span class="num">${fmtW(curW)}</span> → <span class="num">${fmtW(_onboarding.targetWeightKg)}</span></span><button class="btn-ui" type="button" style="padding:0.2rem 0.6rem;font-size:0.74rem" onclick="switchTab('stats')">Progress</button>`;
     } else {
       pill.style.display = "none";
     }
@@ -1656,7 +1697,6 @@ function initApp() {
   const initialTab = ["today", "history", "stats", "scanner", "profile"].includes(urlParams.get("tab")) ? urlParams.get("tab") : "today";
   switchTab(initialTab);
   renderScanHistory();
-  if (typeof window.ntInitTiltCards === "function") window.ntInitTiltCards(".tilt-3d");
 }
 
 function askLogout() {
@@ -1913,27 +1953,33 @@ function selectType(btn, type) { setModalTypeChip(type); }
 async function saveLoggedMeal() {
   const name = document.getElementById("mealNameInput").value.trim();
   if (!name) { showToast("Enter a food name"); return; }
-  const payload = {
-    mealType: selectedMealType,
-    name,
-    serving: document.getElementById("mealServingInput").value.trim(),
-    cal: parseFloat(document.getElementById("mCalInput").value) || 0,
-    prot: parseFloat(document.getElementById("mProtInput").value) || 0,
-    carb: parseFloat(document.getElementById("mCarbInput").value) || 0,
-    fat: parseFloat(document.getElementById("mFatInput").value) || 0
-  };
-  const meals = getMeals().slice();
-  if (editingMealId) {
-    const idx = meals.findIndex((m) => m.id === editingMealId);
-    if (idx >= 0) meals[idx] = { ...meals[idx], ...payload };
-  } else {
-    meals.push({ id: Date.now().toString(), date: TODAY(), ...payload });
+  const btn = document.getElementById("modalSaveBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+  try {
+    const payload = {
+      mealType: selectedMealType,
+      name,
+      serving: document.getElementById("mealServingInput").value.trim(),
+      cal: Math.max(0, parseFloat(document.getElementById("mCalInput").value) || 0),
+      prot: Math.max(0, parseFloat(document.getElementById("mProtInput").value) || 0),
+      carb: Math.max(0, parseFloat(document.getElementById("mCarbInput").value) || 0),
+      fat: Math.max(0, parseFloat(document.getElementById("mFatInput").value) || 0)
+    };
+    const meals = getMeals().slice();
+    if (editingMealId) {
+      const idx = meals.findIndex((m) => m.id === editingMealId);
+      if (idx >= 0) meals[idx] = { ...meals[idx], ...payload };
+    } else {
+      meals.push({ id: Date.now().toString(), date: TODAY(), ...payload });
+    }
+    await saveMeals(meals);
+    closeLogModal();
+    if (currentTab === "today") renderToday();
+    if (currentTab === "history") renderHistory();
+    showToast(editingMealId ? "Meal updated" : "Meal logged");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = editingMealId ? "Update Meal" : "Save Meal"; }
   }
-  await saveMeals(meals);
-  closeLogModal();
-  if (currentTab === "today") renderToday();
-  if (currentTab === "history") renderHistory();
-  showToast(editingMealId ? "Meal updated" : "Meal logged");
 }
 
 // History
@@ -1993,26 +2039,60 @@ function renderProgressPanel() {
   const targetW = ob.targetWeightKg || null;
   const wPace = typeof ob.weeklyPaceKg === "number" ? ob.weeklyPaceKg : 0;
   const mPace = typeof ob.monthlyPaceKg === "number" ? ob.monthlyPaceKg : Math.round(wPace * 4 * 10) / 10;
+  const imp = isImp();
+  const wPaceDisp = imp ? Math.round(wPace * 2.20462 * 10) / 10 : wPace;
+  const mPaceDisp = imp ? Math.round(mPace * 2.20462 * 10) / 10 : mPace;
+  const unitPace = imp ? "lbs/wk" : "kg/wk";
+  const unitMo = imp ? "lbs / month" : "kg / month";
 
-  document.getElementById("progStartWt").textContent = startW ? `${startW} kg` : "--";
-  document.getElementById("progCurWt").textContent = curW ? `${curW} kg` : "--";
-  document.getElementById("progTargetWt").textContent = targetW ? `${targetW} kg` : "--";
-  document.getElementById("progPaceLbl").textContent = wPace ? `${wPace > 0 ? "+" : ""}${wPace} kg/wk` : "Maintain";
-  document.getElementById("progMonthProj").textContent = `Monthly target: ${mPace > 0 ? "+" : ""}${mPace} kg / month`;
+  document.getElementById("progStartWt").textContent = fmtW(startW);
+  document.getElementById("progCurWt").textContent = fmtW(curW);
+  document.getElementById("progTargetWt").textContent = fmtW(targetW);
+  document.getElementById("progPaceLbl").textContent = wPace ? `${wPaceDisp > 0 ? "+" : ""}${wPaceDisp} ${unitPace}` : "Maintain";
+  document.getElementById("progMonthProj").textContent = `Monthly target: ${mPaceDisp > 0 ? "+" : ""}${mPaceDisp} ${unitMo}`;
 
   let pct = 0;
   let deltaMsg = "Log your first weigh-in to measure progress";
   if (startW && curW) {
-    const diff = Math.round((curW - startW) * 10) / 10;
-    deltaMsg = diff === 0 ? "At starting weight" : `${diff > 0 ? "+" : ""}${diff} kg since start`;
-    if (targetW && Math.abs(targetW - startW) > 0.05) {
+    const diffKg = Math.round((curW - startW) * 10) / 10;
+    const diffDisp = imp ? Math.round(diffKg * 2.20462 * 10) / 10 : diffKg;
+    const unitShort = imp ? "lbs" : "kg";
+    deltaMsg = diffKg === 0 ? "At starting weight" : `${diffDisp > 0 ? "+" : ""}${diffDisp} ${unitShort} since start`;
+    if (ob.goalType === "maintain") {
+      pct = Math.max(0, Math.round(100 - Math.min(100, Math.abs(diffKg) * 25)));
+    } else if (targetW && Math.abs(targetW - startW) > 0.05) {
       pct = Math.max(0, Math.min(100, Math.round(((curW - startW) / (targetW - startW)) * 100)));
-    } else if (curW) {
+    } else {
       pct = 100;
     }
   }
   document.getElementById("progDeltaLbl").textContent = deltaMsg;
   document.getElementById("progGoalBar").style.width = `${pct}%`;
+
+  const chartEl = document.getElementById("weightTrendChart");
+  if (chartEl) {
+    const pts = logs.slice(-12);
+    if (pts.length >= 2) {
+      const vals = pts.map((p) => p.weightKg);
+      if (targetW) vals.push(targetW);
+      const minV = Math.min(...vals) - 1;
+      const maxV = Math.max(...vals) + 1;
+      const span = Math.max(1, maxV - minV);
+      const W = 520, H = 108, PAD = 14;
+      const toX = (i) => PAD + (i / (pts.length - 1)) * (W - PAD * 2);
+      const toY = (v) => H - PAD - ((v - minV) / span) * (H - PAD * 2);
+      const poly = pts.map((p, i) => `${toX(i).toFixed(1)},${toY(p.weightKg).toFixed(1)}`).join(" ");
+      const targetY = targetW ? toY(targetW).toFixed(1) : null;
+      const dots = pts
+        .map((p, i) => `<circle cx="${toX(i).toFixed(1)}" cy="${toY(p.weightKg).toFixed(1)}" r="3.8" fill="var(--accent)"/>`)
+        .join("");
+      chartEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:110px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);display:block">${
+        targetY ? `<line x1="${PAD}" y1="${targetY}" x2="${W - PAD}" y2="${targetY}" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="5 4"/>` : ""
+      }<polyline fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${poly}"/>${dots}</svg>`;
+    } else {
+      chartEl.innerHTML = "";
+    }
+  }
 
   const listEl = document.getElementById("weightHistoryList");
   if (!logs.length) {
@@ -2022,7 +2102,7 @@ function renderProgressPanel() {
       .reverse()
       .slice(0, 6)
       .map(
-        (entry) => `<div class="setting-row"><span><strong class="num">${entry.date}</strong>${entry.note ? ` · ${window.ntEscapeHtml(entry.note)}` : ""}</span><strong class="num">${entry.weightKg} kg</strong></div>`
+        (entry) => `<div class="setting-row"><span><strong class="num">${entry.date}</strong>${entry.note ? ` · ${window.ntEscapeHtml(entry.note)}` : ""}</span><strong class="num">${fmtW(entry.weightKg)}</strong></div>`
       )
       .join("");
   }
@@ -2160,17 +2240,35 @@ function triggerUpload() {
 function handleFile(e) {
   const file = e.target.files[0];
   if (!file) return;
-  imgMime = file.type || "image/jpeg";
   const r = new FileReader();
   r.onload = (ev) => {
-    imgB64 = ev.target.result.split(",")[1];
-    const img = document.getElementById("previewImg");
-    img.src = ev.target.result;
-    img.classList.add("show");
-    document.getElementById("uploadPlaceholder").style.display = "none";
-    document.getElementById("removeBtn").classList.add("show");
-    document.getElementById("uploadZone").classList.add("has-media");
-    setScanStatus("Photo ready, click Analyze Food Photo");
+    const srcImg = new Image();
+    srcImg.onload = () => {
+      const MAX_DIM = 1440;
+      let w = srcImg.naturalWidth || 1024;
+      let h = srcImg.naturalHeight || 1024;
+      if (w > MAX_DIM || h > MAX_DIM) {
+        const scale = MAX_DIM / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      c.getContext("2d").drawImage(srcImg, 0, 0, w, h);
+      const compressed = c.toDataURL("image/jpeg", 0.85);
+      imgMime = "image/jpeg";
+      imgB64 = compressed.split(",")[1];
+      const img = document.getElementById("previewImg");
+      img.src = compressed;
+      img.classList.add("show");
+      document.getElementById("uploadPlaceholder").style.display = "none";
+      document.getElementById("removeBtn").classList.add("show");
+      document.getElementById("uploadZone").classList.add("has-media");
+      setScanStatus("Photo ready, click Analyze Food Photo");
+    };
+    srcImg.onerror = () => setScanStatus("Could not load image file.", "err");
+    srcImg.src = ev.target.result;
   };
   r.readAsDataURL(file);
   e.target.value = "";
@@ -2442,11 +2540,13 @@ function renderProfile() {
   if (sum && tags) {
     if (_onboarding) {
       const dietTxt = _onboarding.dietType === "non-veg" ? `Non-Veg (${_onboarding.nonVegFrequency} d/wk)` : cap(_onboarding.dietType || "");
-      sum.textContent = `Goal: ${cap(_onboarding.goalType || "cut")} · Weekly pace ${_onboarding.weeklyPaceKg > 0 ? "+" : ""}${_onboarding.weeklyPaceKg} kg/wk`;
+      const paceVal = isImp() ? Math.round(_onboarding.weeklyPaceKg * 2.20462 * 10) / 10 : _onboarding.weeklyPaceKg;
+      const paceUnit = isImp() ? "lbs/wk" : "kg/wk";
+      sum.textContent = `Goal: ${cap(_onboarding.goalType || "cut")} · Weekly pace ${paceVal > 0 ? "+" : ""}${paceVal} ${paceUnit}`;
       tags.innerHTML = [
         `Age ${_onboarding.age}`,
-        `${_onboarding.heightCm} cm`,
-        `${_onboarding.weightKg} kg → ${_onboarding.targetWeightKg} kg`,
+        fmtH(_onboarding.heightCm),
+        `${fmtW(_onboarding.weightKg)} → ${fmtW(_onboarding.targetWeightKg)}`,
         dietTxt,
         `Activity: ${cap(_onboarding.activityLevel || "moderate")}`
       ]

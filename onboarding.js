@@ -113,16 +113,18 @@
     } catch (_) {}
   };
 
-  function buildRulerHTML(id, min, max, step, currentVal, majorEvery) {
+  function buildRulerHTML(id, min, max, step, currentVal, majorEvery, formatTick) {
     const ticks = [];
     const total = Math.round((max - min) / step);
+    const roundedCur = Math.round(currentVal);
     for (let i = 0; i <= total; i++) {
       const val = Math.round((min + i * step) * 10) / 10;
       const isMajor = i % majorEvery === 0;
-      const isSel = Math.abs(val - currentVal) < step / 2;
+      const isSel = Math.abs(val - roundedCur) < step / 2;
+      const label = typeof formatTick === "function" ? formatTick(val) : String(val);
       ticks.push(
         `<div class="ob-ruler-tick${isMajor ? " major" : ""}${isSel ? " selected" : ""}" data-val="${val}" role="option" aria-selected="${isSel}">` +
-          `${isMajor ? `<span class="ob-ruler-num">${val}</span>` : ""}` +
+          `${isMajor ? `<span class="ob-ruler-num">${label}</span>` : ""}` +
           `<span class="ob-ruler-mark"></span>` +
         `</div>`
       );
@@ -185,19 +187,25 @@
       startLeft = track.scrollLeft;
       track.style.cursor = "grabbing";
     });
-    window.addEventListener("pointermove", (e) => {
+    const onWinMove = (e) => {
       if (!dragging) return;
       track.scrollLeft = startLeft - (e.clientX - startX);
-    });
-    window.addEventListener("pointerup", () => {
+    };
+    const onWinUp = () => {
       if (!dragging) return;
       dragging = false;
       track.style.cursor = "grab";
-    });
+    };
+    window.addEventListener("pointermove", onWinMove);
+    window.addEventListener("pointerup", onWinUp);
 
     return {
       nudge(deltaSteps) {
         setActiveByIndex(clamp(currentIdx + deltaSteps, 0, Math.round((max - min) / step)), true);
+      },
+      destroy() {
+        window.removeEventListener("pointermove", onWinMove);
+        window.removeEventListener("pointerup", onWinUp);
       }
     };
   }
@@ -220,14 +228,24 @@
     const state = Object.assign({}, DEFAULT_STATE, saved);
     let stepIdx = typeof options.startStep === "number" ? options.startStep : 0;
     const TOTAL_STEPS = 8;
+    let activeCleanups = [];
+
+    function runCleanups() {
+      activeCleanups.forEach((fn) => {
+        try { fn(); } catch (_) {}
+      });
+      activeCleanups = [];
+    }
 
     function closeWizard() {
+      runCleanups();
       overlay.classList.remove("open");
       document.body.style.overflow = "";
       if (typeof options.onCancel === "function") options.onCancel();
     }
 
     function render() {
+      runCleanups();
       const plan = window.ntComputePlan(state);
       const pct = Math.round(((stepIdx + 1) / TOTAL_STEPS) * 100);
       let bodyHtml = "";
@@ -271,11 +289,14 @@
             ${buildRulerHTML("obAgeRuler", 13, 90, 1, state.age, 5)}
           </div>`;
       } else if (stepIdx === 2) {
+        const isImp = state.unitSystem === "imperial";
+        const hIn = clamp(Math.round(state.heightCm / 2.54), 49, 87);
+        const wLbs = clamp(Math.round(state.weightKg * 2.20462), 77, 365);
         bodyHtml = `
           <div class="ob-kicker">Step 3 of ${TOTAL_STEPS} · Body Metrics</div>
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem">
             <h2 class="ob-title">Scroll to set height &amp; weight.</h2>
-            <button class="btn btn-outline" type="button" id="obUnitToggle">${state.unitSystem === "metric" ? "Switch to ft / lbs" : "Switch to cm / kg"}</button>
+            <button class="btn btn-outline" type="button" id="obUnitToggle">${isImp ? "Switch to cm / kg" : "Switch to ft / lbs"}</button>
           </div>
           <p class="ob-sub">Live BMI estimate: <strong class="num" id="obBmiLive">${plan.bmi}</strong></p>
 
@@ -288,7 +309,11 @@
                 <button class="btn btn-outline" type="button" id="hPlus" style="padding:0.2rem 0.6rem">+</button>
               </div>
             </div>
-            ${buildRulerHTML("obHeightRuler", 125, 220, 1, Math.round(state.heightCm), 10)}
+            ${
+              isImp
+                ? buildRulerHTML("obHeightRuler", 49, 87, 1, hIn, 6, (v) => `${Math.floor(v / 12)}'${v % 12}"`)
+                : buildRulerHTML("obHeightRuler", 125, 220, 1, Math.round(state.heightCm), 10)
+            }
           </div>
 
           <div class="ob-picker-block">
@@ -300,7 +325,11 @@
                 <button class="btn btn-outline" type="button" id="wPlus" style="padding:0.2rem 0.6rem">+</button>
               </div>
             </div>
-            ${buildRulerHTML("obWeightRuler", 35, 165, 1, Math.round(state.weightKg), 10)}
+            ${
+              isImp
+                ? buildRulerHTML("obWeightRuler", 77, 365, 1, wLbs, 10)
+                : buildRulerHTML("obWeightRuler", 35, 165, 1, Math.round(state.weightKg), 10)
+            }
           </div>`;
       } else if (stepIdx === 3) {
         const diets = [
@@ -520,7 +549,7 @@
             age: Math.round(state.age),
             heightCm: Math.round(state.heightCm),
             weightKg: Math.round(state.weightKg * 10) / 10,
-            startWeightKg: Math.round(state.weightKg * 10) / 10,
+            startWeightKg: saved.startWeightKg ? Math.round(saved.startWeightKg * 10) / 10 : Math.round(state.weightKg * 10) / 10,
             targetWeightKg: finalPlan.targetWeightKg,
             unitSystem: state.unitSystem,
             dietType: state.dietType,
@@ -532,6 +561,7 @@
             dailyWaterLitres: finalPlan.waterLitres,
             completedAt: new Date().toISOString()
           };
+          runCleanups();
           window.ntSaveOnboardingDraft(payload);
           overlay.classList.remove("open");
           document.body.style.overflow = "";
@@ -546,6 +576,7 @@
           const el = document.getElementById("obAgeDisplay");
           if (el) el.textContent = `${v} yrs`;
         });
+        if (ctl) activeCleanups.push(ctl.destroy);
         document.getElementById("ageMinus").onclick = () => ctl && ctl.nudge(-1);
         document.getElementById("agePlus").onclick = () => ctl && ctl.nudge(1);
       } else if (stepIdx === 2) {
@@ -555,17 +586,19 @@
           if (el) el.textContent = p.bmi;
         };
         const hCtl = bindRuler("obHeightRuler", (v) => {
-          state.heightCm = v;
+          state.heightCm = state.unitSystem === "imperial" ? Math.round(v * 2.54) : v;
           const el = document.getElementById("obHeightDisplay");
-          if (el) el.textContent = formatHeight(v, state.unitSystem);
+          if (el) el.textContent = formatHeight(state.heightCm, state.unitSystem);
           updateBmi();
         });
         const wCtl = bindRuler("obWeightRuler", (v) => {
-          state.weightKg = v;
+          state.weightKg = state.unitSystem === "imperial" ? Math.round((v / 2.20462) * 10) / 10 : v;
           const el = document.getElementById("obWeightDisplay");
-          if (el) el.textContent = formatWeight(v, state.unitSystem);
+          if (el) el.textContent = formatWeight(state.weightKg, state.unitSystem);
           updateBmi();
         });
+        if (hCtl) activeCleanups.push(hCtl.destroy);
+        if (wCtl) activeCleanups.push(wCtl.destroy);
         document.getElementById("hMinus").onclick = () => hCtl && hCtl.nudge(-1);
         document.getElementById("hPlus").onclick = () => hCtl && hCtl.nudge(1);
         document.getElementById("wMinus").onclick = () => wCtl && wCtl.nudge(-1);

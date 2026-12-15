@@ -901,7 +901,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-init.js"></script>
-<script src="scene3d.js"></script>
 <script src="onboarding.js"></script>
 </head>
 <body>
@@ -931,7 +930,7 @@
   <section class="hero-split">
     <div class="hero-copy">
       <div class="hero-main">
-        <div class="course-stamp course-snack" style="margin-bottom:1rem">Interactive 3D · AI Plate Scanner · Custom Plan</div>
+        <div class="course-stamp course-snack" style="margin-bottom:1rem">AI Plate Scanner · Custom Plan · Progress Tracker</div>
         <h1 class="hero-h1">Your body, your pace.<br/><mark>Every plate decoded</mark> in seconds.</h1>
         <p class="hero-lead">Build your custom calorie, macro, water, and weekly progress blueprint in 30 seconds—then snap any dish to track real progress privately.</p>
         <div class="hero-cta-row">
@@ -956,11 +955,6 @@
     </div>
 
     <div class="hero-slate">
-      <div class="hero-3d-stage" id="hero3dContainer">
-        <div id="hero3dStage" style="width:100%;height:100%"></div>
-        <span class="hero-3d-caption">Interactive 3D Macro Orbit · Move Cursor or Scroll</span>
-      </div>
-
       <div class="dish-switcher" role="group" aria-label="Sample plate preview">
         <span class="dish-switcher-lbl">Sample Plate Preview</span>
         <button class="dish-pill active" type="button" onclick="selectSample(0, this)">Masala Dosa</button>
@@ -968,7 +962,7 @@
         <button class="dish-pill" type="button" onclick="selectSample(2, this)">Avo Toast</button>
       </div>
 
-      <div class="expo-ticket tilt-3d" aria-live="polite">
+      <div class="expo-ticket" aria-live="polite">
         <div class="ticket-head">
           <div>
             <div class="ticket-title">Today's Expo Ticket</div>
@@ -1008,7 +1002,7 @@
   <!-- SPECIMEN AI SCANNER SECTION -->
   <section class="section section-alt" id="scanner">
     <div class="wrap specimen-grid">
-      <div class="specimen-card tilt-3d reveal">
+      <div class="specimen-card reveal">
         <div class="spec-photo-wrap">
           <img id="specPhoto" src="assets/sample-dosa.jpg" alt="Overhead photograph of Masala Dosa and Sambar"/>
         </div>
@@ -1089,7 +1083,7 @@
       <p class="sec-lead">Designed for morning-to-night use across desktop and phone, with crisp contrast in both light stone paper and dark kitchen slate.</p>
 
       <div class="rhythm-grid">
-        <div class="hydration-demo tilt-3d reveal">
+        <div class="hydration-demo reveal">
           <div class="hd-top">
             <span class="hd-title">Hydration Cadence (Interactive Preview)</span>
             <span class="hd-count" id="demoWaterCount"><span class="num">5 / 8</span> glasses (<span class="num">1.25L</span>)</span>
@@ -1753,9 +1747,26 @@ if (params.get("onboarding") === "1") startOnboardingFlow();
 if (params.get("auth") === "login") goSignIn("login");
 if (params.get("auth") === "signup") goSignIn("signup");
 
-if (typeof window.ntInitHero3D === "function") window.ntInitHero3D("hero3dStage");
-if (typeof window.ntInitTiltCards === "function") window.ntInitTiltCards(".tilt-3d");
-if (typeof window.ntInitScrollReveals === "function") window.ntInitScrollReveals(".reveal");
+(function initScrollReveals() {
+  const els = document.querySelectorAll(".reveal");
+  if (!els.length) return;
+  if (!("IntersectionObserver" in window)) {
+    els.forEach((el) => el.classList.add("in-view"));
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+          io.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.1, rootMargin: "0px 0px -24px 0px" }
+  );
+  els.forEach((el) => io.observe(el));
+})();
 
 if (window.ntAuth) {
   window.ntAuth.onAuthStateChanged((user) => {
