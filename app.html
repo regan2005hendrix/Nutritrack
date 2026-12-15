@@ -1407,23 +1407,29 @@ async function loadUserData() {
 }
 
 async function loginSuccess(firebaseUser) {
-  const ref = window.ntDb.collection("users").doc(firebaseUser.uid);
-  const snap = await ref.get();
-  let profile;
-  if (snap.exists) {
-    profile = snap.data();
-  } else {
-    const displayName = firebaseUser.displayName || firebaseUser.email.split("@")[0];
-    const parts = displayName.split(" ");
-    profile = {
-      firstName: parts[0] || "User",
-      lastName: parts.slice(1).join(" ") || "",
-      email: firebaseUser.email,
-      joined: new Date().toISOString()
-    };
-    await ref.set(profile, { merge: true });
+  const email = firebaseUser.email || "";
+  const displayName = firebaseUser.displayName || (email ? email.split("@")[0] : "User");
+  const parts = displayName.trim().split(/\s+/);
+  let profile = {
+    firstName: parts[0] || "User",
+    lastName: parts.slice(1).join(" ") || "",
+    email,
+    joined: new Date().toISOString()
+  };
+  if (window.ntDb) {
+    try {
+      const ref = window.ntDb.collection("users").doc(firebaseUser.uid);
+      const snap = await ref.get();
+      if (snap.exists) {
+        profile = snap.data();
+      } else {
+        await ref.set(profile, { merge: true });
+      }
+    } catch (e) {
+      console.warn("Profile sync error:", e);
+    }
   }
-  CU = { ...profile, uid: firebaseUser.uid, email: firebaseUser.email };
+  CU = { ...profile, uid: firebaseUser.uid, email };
   await loadUserData();
   initApp();
 }
@@ -2275,6 +2281,8 @@ if (isDemoMode) {
       window.location.href = "index.html?auth=login";
     }
   });
+} else {
+  window.location.href = "index.html?auth=login";
 }
 </script>
 </body>

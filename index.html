@@ -1474,8 +1474,30 @@ function toggleDemoWater(n) {
 selectSample(0);
 renderDemoWater(5);
 
+const params = new URLSearchParams(window.location.search);
+let redirectOnAuth = params.get("landing") !== "1";
+let isSigningUp = false;
+let googleBusy = false;
+let isRedirecting = false;
+
+function goApp() {
+  if (isRedirecting) return;
+  isRedirecting = true;
+  window.location.href = "app.html";
+}
+
+function activeErrId() {
+  const sp = document.getElementById("siPanelSignup");
+  return sp && sp.classList.contains("active") ? "siSignupErr" : "siLoginErr";
+}
+
 // Views
 function goSignIn(tab) {
+  redirectOnAuth = true;
+  if (window.ntAuth && window.ntAuth.currentUser) {
+    goApp();
+    return;
+  }
   document.getElementById("landingPage").classList.remove("active");
   document.getElementById("signInPage").classList.add("active");
   siSwitch(tab || "login");
@@ -1552,6 +1574,9 @@ function setBtnLoading(id, loading, label) {
 
 async function siDoLogin() {
   siClearErrors();
+  if (!window.ntAuth) {
+    return siShowMsg("siLoginErr", "Authentication service is still loading or blocked. Refresh and try again.");
+  }
   const email = document.getElementById("siLoginEmail").value.trim();
   const pass = document.getElementById("siLoginPass").value;
   if (!email || !validEmail(email)) {
@@ -1562,9 +1587,11 @@ async function siDoLogin() {
     document.getElementById("siLoginPass").classList.add("err");
     return siShowMsg("siLoginErr", "Enter your password.");
   }
+  redirectOnAuth = true;
   setBtnLoading("siLoginBtn", true, "Sign In to NutriTrac");
   try {
     await window.ntAuth.signInWithEmailAndPassword(email, pass);
+    goApp();
   } catch (e) {
     setBtnLoading("siLoginBtn", false, "Sign In to NutriTrac");
     const msg =
@@ -1572,7 +1599,9 @@ async function siDoLogin() {
         ? "Invalid email or password."
         : e.code === "auth/too-many-requests"
           ? "Too many attempts. Try again shortly."
-          : e.message;
+          : e.code === "auth/network-request-failed"
+            ? "Network error connecting to Firebase Auth. Check your connection."
+            : e.message;
     document.getElementById("siLoginEmail").classList.add("err");
     siShowMsg("siLoginErr", msg);
   }
@@ -1580,6 +1609,9 @@ async function siDoLogin() {
 
 async function siDoSignup() {
   siClearErrors();
+  if (!window.ntAuth || !window.ntDb) {
+    return siShowMsg("siSignupErr", "Authentication service is still loading or blocked. Refresh and try again.");
+  }
   const first = document.getElementById("siFirst").value.trim();
   const last = document.getElementById("siLast").value.trim();
   const email = document.getElementById("siSignupEmail").value.trim();
@@ -1598,36 +1630,72 @@ async function siDoSignup() {
     document.getElementById("siConfirm").classList.add("err");
     return siShowMsg("siSignupErr", "Passwords do not match.");
   }
+  redirectOnAuth = true;
+  isSigningUp = true;
   setBtnLoading("siSignupBtn", true, "Create My Account");
   try {
     const cred = await window.ntAuth.createUserWithEmailAndPassword(email, pass);
-    await window.ntDb.collection("users").doc(cred.user.uid).set(
-      { firstName: first, lastName: last, email, joined: new Date().toISOString() },
-      { merge: true }
-    );
-    await cred.user.updateProfile({ displayName: first + " " + last });
+    await Promise.allSettled([
+      window.ntDb.collection("users").doc(cred.user.uid).set(
+        { firstName: first, lastName: last, email, joined: new Date().toISOString() },
+        { merge: true }
+      ),
+      cred.user.updateProfile({ displayName: first + " " + last })
+    ]);
+    isSigningUp = false;
+    goApp();
   } catch (e) {
+    isSigningUp = false;
     setBtnLoading("siSignupBtn", false, "Create My Account");
-    const msg = e.code === "auth/email-already-in-use" ? "An account with that email already exists. Sign in instead." : e.message;
+    const msg =
+      e.code === "auth/email-already-in-use"
+        ? "An account with that email already exists. Sign in instead."
+        : e.code === "auth/network-request-failed"
+          ? "Network error connecting to Firebase Auth. Check your connection."
+          : e.message;
     document.getElementById("siSignupEmail").classList.add("err");
     siShowMsg("siSignupErr", msg);
   }
 }
 
 async function siGoogleAuth() {
+  const errId = activeErrId();
+  siClearErrors();
+  if (!window.ntAuth || typeof firebase === "undefined") {
+    return siShowMsg(errId, "Google Sign-In is still loading or blocked. Refresh and try again.");
+  }
+  if (googleBusy) return;
+  googleBusy = true;
+  redirectOnAuth = true;
   try {
     const provider = new firebase.auth.GoogleAuthProvider();
     await window.ntAuth.signInWithPopup(provider);
+    goApp();
   } catch (e) {
-    if (e.code !== "auth/popup-closed-by-user") {
-      siShowMsg("siLoginErr", "Google sign-in failed: " + e.message);
+    if (e.code === "auth/unauthorized-domain") {
+      siShowMsg(
+        errId,
+        `Google Sign-In is not enabled for ${window.location.hostname} yet. Add it to Firebase Auth Authorized Domains, use Email & Password, or sign in at https://nutritrac.in.`
+      );
+    } else if (e.code === "auth/popup-blocked") {
+      siShowMsg(
+        errId,
+        `Google popup could not connect (popups may be blocked, or ${window.location.hostname} is not yet in Firebase Authorized Domains). Allow popups, use Email & Password below, or open https://nutritrac.in.`
+      );
+    } else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
+      siShowMsg(errId, "Google sign-in failed: " + (e.message || e.code));
     }
+  } finally {
+    googleBusy = false;
   }
 }
 
 async function siForgot(e) {
   e.preventDefault();
   siClearErrors();
+  if (!window.ntAuth) {
+    return siShowMsg("siLoginErr", "Authentication service unavailable. Refresh and try again.");
+  }
   const em = document.getElementById("siLoginEmail").value.trim();
   if (!em || !validEmail(em)) {
     document.getElementById("siLoginEmail").classList.add("err");
@@ -1642,20 +1710,19 @@ async function siForgot(e) {
 }
 
 // Route authenticated users cleanly into app.html unless viewing landing intentionally
-const params = new URLSearchParams(window.location.search);
 if (params.get("theme") === "dark" || params.get("theme") === "light") applyTheme(params.get("theme"));
 if (params.get("auth") === "login") goSignIn("login");
 if (params.get("auth") === "signup") goSignIn("signup");
 
 if (window.ntAuth) {
   window.ntAuth.onAuthStateChanged((user) => {
-    if (user) {
-      if (params.get("landing") === "1") {
+    if (user && !isSigningUp) {
+      if (!redirectOnAuth) {
         document.getElementById("openWorkspaceBtn").style.display = "inline-flex";
         document.getElementById("navSignInBtn").style.display = "none";
         document.getElementById("navStartBtn").style.display = "none";
       } else {
-        window.location.href = "app.html";
+        goApp();
       }
     }
   });
