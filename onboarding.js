@@ -11,12 +11,18 @@
     unitSystem: "metric",
     dietType: "non-veg",
     nonVegFrequency: "3-5",
+    experienceLevel: "beginner",
     goalType: "cut",
     activityLevel: "moderate",
-    dailyWaterLitres: 2.25,
+    dailyWaterLitres: 2.5,
     waterGlassMl: 250,
     weeklyPaceKg: -0.5,
-    monthlyPaceKg: -2.0
+    monthlyPaceKg: -2.0,
+    customMacros: false,
+    customCal: 0,
+    customProt: 0,
+    customCarb: 0,
+    customFat: 0
   };
 
   function clamp(v, min, max) {
@@ -53,24 +59,32 @@
 
     let weeklyPaceKg = Number(state.weeklyPaceKg);
     if (state.goalType === "maintain") weeklyPaceKg = 0;
+    else if (state.goalType === "recomp") weeklyPaceKg = clamp(weeklyPaceKg || -0.15, -0.3, 0);
     else if (state.goalType === "cut" && weeklyPaceKg >= 0) weeklyPaceKg = -0.5;
     else if (state.goalType === "gain" && weeklyPaceKg <= 0) weeklyPaceKg = 0.25;
 
     const monthlyPaceKg = Math.round(weeklyPaceKg * 4 * 100) / 100;
     const dailyDelta = (weeklyPaceKg * 7700) / 7;
-    const cal = Math.round(clamp(tdee + dailyDelta, 1300, 4200) / 10) * 10;
+    let cal = Math.round(clamp(tdee + dailyDelta, 1300, 4800) / 10) * 10;
 
-    let protFactor = state.goalType === "maintain" ? 1.45 : 1.75;
+    let protFactor = state.goalType === "maintain" ? 1.45 : state.goalType === "recomp" ? 1.9 : 1.75;
     if (state.dietType === "veg") protFactor -= 0.15;
     else if (state.dietType === "non-veg" && state.nonVegFrequency === "daily") protFactor += 0.1;
 
-    const prot = Math.round(clamp(weightKg * protFactor, 55, 240));
-    const fat = Math.round(clamp((cal * 0.27) / 9, 35, 150));
-    const carb = Math.round(Math.max(60, (cal - prot * 4 - fat * 9) / 4));
+    let prot = Math.round(clamp(weightKg * protFactor, 55, 260));
+    let fat = Math.round(clamp((cal * 0.27) / 9, 35, 160));
+    let carb = Math.round(Math.max(60, (cal - prot * 4 - fat * 9) / 4));
 
-    const waterLitres = clamp(Math.round((Number(state.dailyWaterLitres) || 2.25) * 4) / 4, 1.0, 4.5);
+    if (state.customMacros) {
+      if (Number(state.customCal) >= 500) cal = Math.round(clamp(Number(state.customCal), 500, 15000));
+      if (Number(state.customProt) >= 10) prot = Math.round(clamp(Number(state.customProt), 10, 1000));
+      if (Number(state.customCarb) >= 0 && state.customCarb !== "") carb = Math.round(clamp(Number(state.customCarb), 0, 2000));
+      if (Number(state.customFat) >= 0 && state.customFat !== "") fat = Math.round(clamp(Number(state.customFat), 0, 1000));
+    }
+
+    const waterLitres = clamp(Math.round((Number(state.dailyWaterLitres) || 2.5) * 4) / 4, 0.5, 20.0);
     const waterGlassMl = [250, 500, 750, 1000].includes(Number(state.waterGlassMl)) ? Number(state.waterGlassMl) : 250;
-    const waterGlasses = clamp(Math.round((waterLitres * 1000) / waterGlassMl), 1, 20);
+    const waterGlasses = clamp(Math.round((waterLitres * 1000) / waterGlassMl), 1, 80);
 
     const targetWeightKg = clamp(
       Math.round((weightKg + weeklyPaceKg * 12) * 10) / 10,
@@ -229,8 +243,14 @@
 
     const saved = options.initialData || window.ntLoadOnboardingDraft() || {};
     const state = Object.assign({}, DEFAULT_STATE, saved);
+    if (typeof options.initialCal === "number" && saved.customMacros) {
+      state.customCal = options.initialCal;
+      state.customProt = options.initialProt;
+      state.customCarb = options.initialCarb;
+      state.customFat = options.initialFat;
+    }
     let stepIdx = typeof options.startStep === "number" ? options.startStep : 0;
-    const TOTAL_STEPS = 8;
+    const TOTAL_STEPS = 9;
     let activeCleanups = [];
 
     function runCleanups() {
@@ -267,7 +287,7 @@
             <div class="ob-tour-card">
               <div class="ob-tour-num">2</div>
               <div class="ob-option-title">Hit Daily Targets</div>
-              <p class="ob-option-desc">Watch your remaining calories, Protein/Carbs/Fat bars, and 250ml water glasses update live.</p>
+              <p class="ob-option-desc">Watch your remaining calories, Protein/Carbs/Fat bars, and 250ml to 1L water servings update live.</p>
             </div>
             <div class="ob-tour-card">
               <div class="ob-tour-num">3</div>
@@ -276,8 +296,30 @@
             </div>
           </div>`;
       } else if (stepIdx === 1) {
+        const levels = [
+          { id: "beginner", badge: "New", title: "New / Beginner", desc: "First time tracking calories or macros—set up everything automatically for me." },
+          { id: "intermediate", badge: "Steady", title: "Intermediate", desc: "I know the basics of food tracking and want structured daily targets." },
+          { id: "expert", badge: "Custom", title: "Expert", desc: "I already know my nutrition numbers and want custom calorie &amp; macro control." },
+          { id: "pro", badge: "Pro", title: "Professional / Athlete", desc: "Coach, competitor, or strict prep—full manual protein, fat, carb &amp; hydration tuning." }
+        ];
         bodyHtml = `
-          <div class="ob-kicker">Step 2 of ${TOTAL_STEPS} · Baseline</div>
+          <div class="ob-kicker">Step 2 of ${TOTAL_STEPS} · Experience Level</div>
+          <h2 class="ob-title">How experienced are you with tracking?</h2>
+          <p class="ob-sub">We tailor the setup to you—Experts &amp; Pros unlock direct custom calorie, protein, carb, and fat inputs at the end.</p>
+          <div class="ob-option-grid">
+            ${levels
+              .map(
+                (lv) => `<button class="ob-option-card${state.experienceLevel === lv.id ? " selected" : ""}" type="button" data-exp="${lv.id}">
+                  <span class="ob-badge-3d">${lv.badge}</span>
+                  <div class="ob-option-title">${lv.title}</div>
+                  <div class="ob-option-desc">${lv.desc}</div>
+                </button>`
+              )
+              .join("")}
+          </div>`;
+      } else if (stepIdx === 2) {
+        bodyHtml = `
+          <div class="ob-kicker">Step 3 of ${TOTAL_STEPS} · Baseline</div>
           <h2 class="ob-title">How old are you?</h2>
           <p class="ob-sub">Scroll or drag the dial below—age calibrates your resting daily energy burn.</p>
           <div class="ob-picker-block">
@@ -291,12 +333,12 @@
             </div>
             ${buildRulerHTML("obAgeRuler", 13, 90, 1, state.age, 5)}
           </div>`;
-      } else if (stepIdx === 2) {
+      } else if (stepIdx === 3) {
         const isImp = state.unitSystem === "imperial";
         const hIn = clamp(Math.round(state.heightCm / 2.54), 49, 87);
         const wLbs = clamp(Math.round(state.weightKg * 2.20462), 77, 365);
         bodyHtml = `
-          <div class="ob-kicker">Step 3 of ${TOTAL_STEPS} · Body Metrics</div>
+          <div class="ob-kicker">Step 4 of ${TOTAL_STEPS} · Body Metrics</div>
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem">
             <h2 class="ob-title">Scroll to set height &amp; weight.</h2>
             <button class="btn btn-outline" type="button" id="obUnitToggle">${isImp ? "Switch to cm / kg" : "Switch to ft / lbs"}</button>
@@ -334,7 +376,7 @@
                 : buildRulerHTML("obWeightRuler", 35, 165, 1, Math.round(state.weightKg), 10)
             }
           </div>`;
-      } else if (stepIdx === 3) {
+      } else if (stepIdx === 4) {
         const diets = [
           { id: "veg", title: "Vegetarian", desc: "Plant-based meals, dairy, legumes, paneer & tofu." },
           { id: "eggetarian", title: "Eggetarian", desc: "Vegetarian diet plus whole eggs & egg whites." },
@@ -346,7 +388,7 @@
           { id: "daily", title: "Every day", desc: "High-protein non-veg staples daily" }
         ];
         bodyHtml = `
-          <div class="ob-kicker">Step 4 of ${TOTAL_STEPS} · Diet Style</div>
+          <div class="ob-kicker">Step 5 of ${TOTAL_STEPS} · Diet Style</div>
           <h2 class="ob-title">Vegetarian or Non-Veg?</h2>
           <p class="ob-sub">We keep your profile simple—just your diet type and, if non-veg, how often you eat it.</p>
           <div class="ob-option-grid cols-3">
@@ -376,11 +418,12 @@
                 </div>`
               : ""
           }`;
-      } else if (stepIdx === 4) {
+      } else if (stepIdx === 5) {
         const goals = [
-          { id: "cut", title: "Fat Loss", desc: "Steady calorie deficit while keeping protein high." },
-          { id: "maintain", title: "Maintain & Fuel", desc: "Stay at maintenance weight with clean energy." },
-          { id: "gain", title: "Lean Muscle Gain", desc: "Controlled surplus for strength and recovery." }
+          { id: "cut", badge: "Deficit", title: "Fat Loss", desc: "Steady calorie deficit while preserving lean muscle." },
+          { id: "maintain", badge: "Balance", title: "Maintain & Perform", desc: "Fuel workouts and hold current weight cleanly." },
+          { id: "recomp", badge: "Tone", title: "Body Recomp", desc: "High-protein mild deficit to tighten body composition." },
+          { id: "gain", badge: "Surplus", title: "Lean Muscle Gain", desc: "Controlled surplus for strength and growth." }
         ];
         const acts = [
           { id: "sedentary", title: "Desk / Light Movement", desc: "Mostly seated work, under 4k steps/day" },
@@ -389,13 +432,14 @@
           { id: "active", title: "Very Active", desc: "6+ hard sessions/week or physical job" }
         ];
         bodyHtml = `
-          <div class="ob-kicker">Step 5 of ${TOTAL_STEPS} · Goal &amp; Activity</div>
-          <h2 class="ob-title">What are you aiming for?</h2>
-          <p class="ob-sub">Pick your primary nutrition goal and how active a typical week looks.</p>
-          <div class="ob-option-grid cols-3">
+          <div class="ob-kicker">Step 6 of ${TOTAL_STEPS} · Goal Plan &amp; Activity</div>
+          <h2 class="ob-title">What is your goal plan?</h2>
+          <p class="ob-sub">Choose your goal plan and weekly movement level—we tune calories and protein to match.</p>
+          <div class="ob-option-grid">
             ${goals
               .map(
                 (g) => `<button class="ob-option-card${state.goalType === g.id ? " selected" : ""}" type="button" data-goal="${g.id}">
+                  <span class="ob-badge-3d">${g.badge}</span>
                   <div class="ob-option-title">${g.title}</div>
                   <div class="ob-option-desc">${g.desc}</div>
                 </button>`
@@ -413,10 +457,11 @@
               )
               .join("")}
           </div>`;
-      } else if (stepIdx === 5) {
-        const waterPct = Math.min(96, Math.round(((state.dailyWaterLitres - 0.5) / 4.0) * 100));
+      } else if (stepIdx === 6) {
+        const clampedLitres = clamp(Number(state.dailyWaterLitres) || 2.5, 0.5, 20);
+        const waterPct = Math.min(96, Math.max(4, Math.round((clampedLitres / 20) * 100)));
         const glassMl = [250, 500, 750, 1000].includes(Number(state.waterGlassMl)) ? Number(state.waterGlassMl) : 250;
-        const glasses = Math.max(1, Math.round((state.dailyWaterLitres * 1000) / glassMl));
+        const glasses = Math.max(1, Math.round((clampedLitres * 1000) / glassMl));
         const glassLbl = glassMl === 1000 ? "1L" : `${glassMl}ml`;
         const sizes = [
           { ml: 250, label: "250 ml", sub: "Standard glass" },
@@ -424,22 +469,31 @@
           { ml: 750, label: "750 ml", sub: "Gym shaker / flask" },
           { ml: 1000, label: "1 Liter", sub: "1L water bottle" }
         ];
+        const presets = [2, 3, 5, 8, 12, 20];
         bodyHtml = `
-          <div class="ob-kicker">Step 6 of ${TOTAL_STEPS} · Daily Hydration</div>
+          <div class="ob-kicker">Step 7 of ${TOTAL_STEPS} · Daily Hydration (Max 20L)</div>
           <h2 class="ob-title">How much water do you drink daily?</h2>
-          <p class="ob-sub">Pick your daily target and your preferred glass or bottle size (250ml up to 1L).</p>
+          <p class="ob-sub">Set any daily hydration target from <strong>0.5 L up to 20 L</strong> and choose your glass or bottle size.</p>
           <div class="ob-water-viz">
             <div class="ob-water-vessel" aria-hidden="true">
               <div class="ob-water-level" id="obWaterFill" style="height:${waterPct}%"></div>
             </div>
             <div style="flex:1">
-              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.6rem">
-                <span class="ob-picker-val num" id="obWaterVal" style="color:var(--blue)">${state.dailyWaterLitres} L / day</span>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.55rem">
+                <span class="ob-picker-val num" id="obWaterVal" style="color:var(--blue)">${clampedLitres} L / day</span>
                 <span class="num" id="obWaterGlassLbl" style="font-weight:700;color:var(--text-2)">${glasses} × ${glassLbl}</span>
               </div>
-              <input type="range" id="obWaterRange" min="1.0" max="4.5" step="0.25" value="${state.dailyWaterLitres}" style="width:100%;accent-color:var(--blue);cursor:pointer"/>
+              <input type="range" id="obWaterRange" min="0.5" max="20" step="0.25" value="${clampedLitres}" style="width:100%;accent-color:var(--blue);cursor:pointer"/>
               <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-3);margin-top:0.3rem">
-                <span>1.0 L</span><span>2.5 L (Recommended)</span><span>4.5 L</span>
+                <span>0.5 L</span><span>3 L (Typical)</span><span>20 L Max</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.65rem;align-items:center">
+                ${presets
+                  .map(
+                    (pv) => `<button class="btn btn-outline" type="button" data-wpreset="${pv}" style="padding:0.25rem 0.58rem;font-size:0.76rem;${Math.abs(clampedLitres - pv) < 0.01 ? "border-color:var(--blue);color:var(--blue)" : ""}">${pv}L</button>`
+                  )
+                  .join("")}
+                <input class="ob-custom-input num" id="obWaterDirect" type="number" min="0.5" max="20" step="0.25" value="${clampedLitres}" aria-label="Custom daily water litres" style="width:82px;margin:0;padding:0.25rem 0.5rem;font-size:0.82rem"/>
               </div>
             </div>
           </div>
@@ -454,25 +508,33 @@
               )
               .join("")}
           </div>`;
-      } else if (stepIdx === 6) {
+      } else if (stepIdx === 7) {
+        const isImp = state.unitSystem === "imperial";
         let paceChoices;
         if (state.goalType === "maintain") {
-          paceChoices = [{ val: 0, title: "Steady Maintenance", desc: "0.0 kg/week · 0.0 kg/month" }];
+          paceChoices = [{ val: 0, title: "Steady Maintenance", desc: isImp ? "0.0 lbs/week · 0.0 lbs/month" : "0.0 kg/week · 0.0 kg/month" }];
+        } else if (state.goalType === "recomp") {
+          paceChoices = [
+            { val: -0.15, title: isImp ? "−0.3 lbs / week" : "−0.15 kg / week", desc: isImp ? "~ −1.3 lbs / month (lean recomp)" : "~ −0.6 kg / month (lean recomp)" },
+            { val: -0.25, title: isImp ? "−0.6 lbs / week" : "−0.25 kg / week", desc: isImp ? "~ −2.2 lbs / month (steady cut)" : "~ −1.0 kg / month (steady recomp)" }
+          ];
         } else if (state.goalType === "gain") {
           paceChoices = [
-            { val: 0.25, title: "+0.25 kg / week", desc: "~ +1.0 kg per month (lean gain)" },
-            { val: 0.4, title: "+0.40 kg / week", desc: "~ +1.6 kg per month (faster bulk)" }
+            { val: 0.25, title: isImp ? "+0.6 lbs / week" : "+0.25 kg / week", desc: isImp ? "~ +2.2 lbs per month (lean gain)" : "~ +1.0 kg per month (lean gain)" },
+            { val: 0.4, title: isImp ? "+0.9 lbs / week" : "+0.40 kg / week", desc: isImp ? "~ +3.5 lbs per month (faster bulk)" : "~ +1.6 kg per month (faster bulk)" }
           ];
         } else {
           paceChoices = [
-            { val: -0.25, title: "−0.25 kg / week", desc: "~ −1.0 kg per month (gentle)" },
-            { val: -0.5, title: "−0.50 kg / week", desc: "~ −2.0 kg per month (recommended)" },
-            { val: -0.75, title: "−0.75 kg / week", desc: "~ −3.0 kg per month (focused)" }
+            { val: -0.25, title: isImp ? "−0.6 lbs / week" : "−0.25 kg / week", desc: isImp ? "~ −2.2 lbs per month (gentle)" : "~ −1.0 kg per month (gentle)" },
+            { val: -0.5, title: isImp ? "−1.1 lbs / week" : "−0.50 kg / week", desc: isImp ? "~ −4.4 lbs per month (recommended)" : "~ −2.0 kg per month (recommended)" },
+            { val: -0.75, title: isImp ? "−1.7 lbs / week" : "−0.75 kg / week", desc: isImp ? "~ −6.6 lbs per month (focused)" : "~ −3.0 kg per month (focused)" }
           ];
         }
         const computed = window.ntComputePlan(state);
+        const moDisp = isImp ? Math.round(computed.monthlyPaceKg * 2.20462 * 10) / 10 : computed.monthlyPaceKg;
+        const moUnit = isImp ? "lbs / month" : "kg / month";
         bodyHtml = `
-          <div class="ob-kicker">Step 7 of ${TOTAL_STEPS} · Weekly &amp; Monthly Progress Pace</div>
+          <div class="ob-kicker">Step 8 of ${TOTAL_STEPS} · Weekly &amp; Monthly Progress Pace</div>
           <h2 class="ob-title">How fast do you want to progress?</h2>
           <p class="ob-sub">Choose a weekly &amp; monthly target—your in-app Progress Tracker measures real weigh-ins against this pace.</p>
           <div class="ob-option-grid${paceChoices.length === 3 ? " cols-3" : ""}">
@@ -489,7 +551,7 @@
             <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.75rem">
               <div>
                 <div class="field-label" style="margin-bottom:0.15rem">1-Month Projection</div>
-                <div class="num" style="font-size:1.15rem;font-weight:700">${computed.monthlyPaceKg > 0 ? "+" : ""}${computed.monthlyPaceKg} kg / month</div>
+                <div class="num" style="font-size:1.15rem;font-weight:700">${moDisp > 0 ? "+" : ""}${moDisp} ${moUnit}</div>
               </div>
               <div>
                 <div class="field-label" style="margin-bottom:0.15rem">12-Week Target Weight</div>
@@ -503,20 +565,26 @@
           </div>`;
       } else {
         const computed = window.ntComputePlan(state);
+        const isImp = state.unitSystem === "imperial";
+        const isProOrExpert = state.experienceLevel === "expert" || state.experienceLevel === "pro";
+        const showCustom = Boolean(state.customMacros || isProOrExpert);
+        const wPaceDisp = isImp ? Math.round(computed.weeklyPaceKg * 2.20462 * 10) / 10 : computed.weeklyPaceKg;
+        const mPaceDisp = isImp ? Math.round(computed.monthlyPaceKg * 2.20462 * 10) / 10 : computed.monthlyPaceKg;
+        const unitShort = isImp ? "lbs" : "kg";
         bodyHtml = `
-          <div class="ob-kicker">Step 8 of ${TOTAL_STEPS} · Your Custom Blueprint</div>
+          <div class="ob-kicker">Step 9 of ${TOTAL_STEPS} · Your Custom Blueprint</div>
           <h2 class="ob-title">Your NutriTrac plan is ready.</h2>
-          <p class="ob-sub">Personalized for age ${state.age}, ${formatHeight(state.heightCm, state.unitSystem)}, ${formatWeight(state.weightKg, state.unitSystem)}, and ${state.dietType === "non-veg" ? `non-veg (${state.nonVegFrequency} days/wk)` : state.dietType}.</p>
+          <p class="ob-sub">Calibrated for ${state.experienceLevel} tracking, age ${state.age}, ${formatHeight(state.heightCm, state.unitSystem)}, ${formatWeight(state.weightKg, state.unitSystem)}, and ${state.dietType === "non-veg" ? `non-veg (${state.nonVegFrequency} days/wk)` : state.dietType}.</p>
           <div class="ob-blueprint-grid">
             <div class="ob-blueprint-cell">
               <div class="field-label">Daily Calories</div>
-              <div class="num" style="font-size:1.5rem;font-weight:800;color:var(--accent)">${computed.cal}</div>
+              <div class="num" id="obBpCal" style="font-size:1.5rem;font-weight:800;color:var(--accent)">${computed.cal}</div>
               <div style="font-size:0.76rem;color:var(--text-3)">kcal / day</div>
             </div>
             <div class="ob-blueprint-cell">
-              <div class="field-label">Protein Target</div>
-              <div class="num" style="font-size:1.5rem;font-weight:800;color:var(--blue)">${computed.prot}g</div>
-              <div style="font-size:0.76rem;color:var(--text-3)">Carbs ${computed.carb}g · Fat ${computed.fat}g</div>
+              <div class="field-label">Macro Targets</div>
+              <div class="num" id="obBpProt" style="font-size:1.5rem;font-weight:800;color:var(--blue)">${computed.prot}g P</div>
+              <div id="obBpOtherMacros" style="font-size:0.76rem;color:var(--text-3)">Carbs ${computed.carb}g · Fat ${computed.fat}g</div>
             </div>
             <div class="ob-blueprint-cell">
               <div class="field-label">Daily Water</div>
@@ -525,17 +593,37 @@
             </div>
             <div class="ob-blueprint-cell">
               <div class="field-label">Weekly Pace</div>
-              <div class="num" style="font-size:1.5rem;font-weight:800;color:var(--green)">${computed.weeklyPaceKg > 0 ? "+" : ""}${computed.weeklyPaceKg} kg</div>
-              <div style="font-size:0.76rem;color:var(--text-3)">~${computed.monthlyPaceKg > 0 ? "+" : ""}${computed.monthlyPaceKg} kg / month</div>
+              <div class="num" style="font-size:1.5rem;font-weight:800;color:var(--green)">${wPaceDisp > 0 ? "+" : ""}${wPaceDisp} ${unitShort}</div>
+              <div style="font-size:0.76rem;color:var(--text-3)">~${mPaceDisp > 0 ? "+" : ""}${mPaceDisp} ${unitShort} / mo</div>
             </div>
+          </div>
+
+          <div class="ob-picker-block" style="margin-top:1.1rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem">
+              <div>
+                <div class="field-label" style="margin:0">Custom Calorie &amp; Macro Control</div>
+                <div style="font-size:0.8rem;color:var(--text-2);margin-top:0.15rem">${showCustom ? "Set your exact daily calories, protein, carbs, and fat targets." : "Want to set exact protein, fat, or calorie targets yourself?"}</div>
+              </div>
+              <button class="btn btn-outline" type="button" id="obToggleCustomMacros" style="padding:0.35rem 0.75rem;font-size:0.78rem">${showCustom ? "Reset to Auto" : "Set Custom Numbers"}</button>
+            </div>
+            ${
+              showCustom
+                ? `<div class="ob-custom-grid">
+                    <div><label class="field-label" for="obCustomCal">Calories</label><input class="ob-custom-input num" id="obCustomCal" type="number" min="500" max="15000" value="${computed.cal}"/></div>
+                    <div><label class="field-label" for="obCustomProt">Protein (g)</label><input class="ob-custom-input num" id="obCustomProt" type="number" min="10" max="1000" value="${computed.prot}"/></div>
+                    <div><label class="field-label" for="obCustomCarb">Carbs (g)</label><input class="ob-custom-input num" id="obCustomCarb" type="number" min="0" max="2000" value="${computed.carb}"/></div>
+                    <div><label class="field-label" for="obCustomFat">Fat (g)</label><input class="ob-custom-input num" id="obCustomFat" type="number" min="0" max="1000" value="${computed.fat}"/></div>
+                  </div>`
+                : ""
+            }
           </div>`;
       }
 
       overlay.innerHTML = `
         <div class="ob-topbar">
-          <div class="brand" style="font-size:1.2rem;cursor:default"><span class="brand-mark" aria-hidden="true"></span><span>NutriTrac Setup</span></div>
+          <div class="brand" style="font-size:1.15rem;cursor:default"><span class="brand-mark" aria-hidden="true"></span><span>NutriTrac</span></div>
           <div class="ob-progress-wrap">
-            <div class="ob-progress-meta"><span>Personalizing Plan</span><span class="num">${pct}%</span></div>
+            <div class="ob-progress-meta"><span>Step ${stepIdx + 1} of ${TOTAL_STEPS}</span><span class="num">${pct}%</span></div>
             <div class="ob-progress-track"><div class="ob-progress-fill" style="width:${pct}%"></div></div>
           </div>
           ${options.allowClose !== false ? `<button class="btn btn-outline" type="button" id="obCloseBtn" aria-label="Close setup">Close</button>` : `<span></span>`}
@@ -576,11 +664,13 @@
             unitSystem: state.unitSystem,
             dietType: state.dietType,
             nonVegFrequency: state.dietType === "non-veg" ? state.nonVegFrequency : "none",
+            experienceLevel: state.experienceLevel || "beginner",
             goalType: state.goalType,
             activityLevel: state.activityLevel,
             weeklyPaceKg: finalPlan.weeklyPaceKg,
             monthlyPaceKg: finalPlan.monthlyPaceKg,
             dailyWaterLitres: finalPlan.waterLitres,
+            customMacros: Boolean(state.customMacros),
             completedAt: new Date().toISOString()
           };
           runCleanups();
@@ -593,6 +683,13 @@
 
       // Bind step-specific interactive widgets
       if (stepIdx === 1) {
+        overlay.querySelectorAll("[data-exp]").forEach((btn) => {
+          btn.onclick = () => {
+            state.experienceLevel = btn.dataset.exp;
+            render();
+          };
+        });
+      } else if (stepIdx === 2) {
         const ctl = bindRuler("obAgeRuler", (v) => {
           state.age = v;
           const el = document.getElementById("obAgeDisplay");
@@ -601,7 +698,7 @@
         if (ctl) activeCleanups.push(ctl.destroy);
         document.getElementById("ageMinus").onclick = () => ctl && ctl.nudge(-1);
         document.getElementById("agePlus").onclick = () => ctl && ctl.nudge(1);
-      } else if (stepIdx === 2) {
+      } else if (stepIdx === 3) {
         const updateBmi = () => {
           const p = window.ntComputePlan(state);
           const el = document.getElementById("obBmiLive");
@@ -629,7 +726,7 @@
           state.unitSystem = state.unitSystem === "metric" ? "imperial" : "metric";
           render();
         };
-      } else if (stepIdx === 3) {
+      } else if (stepIdx === 4) {
         overlay.querySelectorAll("[data-diet]").forEach((btn) => {
           btn.onclick = () => {
             state.dietType = btn.dataset.diet;
@@ -643,11 +740,12 @@
             render();
           };
         });
-      } else if (stepIdx === 4) {
+      } else if (stepIdx === 5) {
         overlay.querySelectorAll("[data-goal]").forEach((btn) => {
           btn.onclick = () => {
             state.goalType = btn.dataset.goal;
             if (state.goalType === "maintain") state.weeklyPaceKg = 0;
+            else if (state.goalType === "recomp") state.weeklyPaceKg = -0.15;
             else if (state.goalType === "gain") state.weeklyPaceKg = 0.25;
             else state.weeklyPaceKg = -0.5;
             render();
@@ -659,19 +757,33 @@
             render();
           };
         });
-      } else if (stepIdx === 5) {
+      } else if (stepIdx === 6) {
         const range = document.getElementById("obWaterRange");
-        const updateWaterText = () => {
+        const direct = document.getElementById("obWaterDirect");
+        const updateWaterUI = (nextVal) => {
+          state.dailyWaterLitres = clamp(Math.round((parseFloat(nextVal) || 2.5) * 4) / 4, 0.5, 20);
           const gMl = [250, 500, 750, 1000].includes(Number(state.waterGlassMl)) ? Number(state.waterGlassMl) : 250;
           const glasses = Math.max(1, Math.round((state.dailyWaterLitres * 1000) / gMl));
           const lbl = gMl === 1000 ? "1L" : `${gMl}ml`;
           document.getElementById("obWaterVal").textContent = `${state.dailyWaterLitres} L / day`;
           document.getElementById("obWaterGlassLbl").textContent = `${glasses} × ${lbl}`;
-          document.getElementById("obWaterFill").style.height = `${Math.min(96, Math.round(((state.dailyWaterLitres - 0.5) / 4.0) * 100))}%`;
+          document.getElementById("obWaterFill").style.height = `${Math.min(96, Math.max(4, Math.round((state.dailyWaterLitres / 20) * 100)))}%`;
+          if (range) range.value = state.dailyWaterLitres;
+          if (direct && document.activeElement !== direct) direct.value = state.dailyWaterLitres;
         };
-        range.addEventListener("input", () => {
-          state.dailyWaterLitres = parseFloat(range.value);
-          updateWaterText();
+        range.addEventListener("input", () => updateWaterUI(range.value));
+        if (direct) {
+          direct.addEventListener("input", () => {
+            const raw = parseFloat(direct.value);
+            if (!isNaN(raw) && raw > 20) direct.value = "20";
+            updateWaterUI(raw || 0.5);
+          });
+        }
+        overlay.querySelectorAll("[data-wpreset]").forEach((btn) => {
+          btn.onclick = () => {
+            state.dailyWaterLitres = parseFloat(btn.dataset.wpreset) || 2.5;
+            render();
+          };
         });
         overlay.querySelectorAll("[data-glassml]").forEach((btn) => {
           btn.onclick = () => {
@@ -679,7 +791,7 @@
             render();
           };
         });
-      } else if (stepIdx === 6) {
+      } else if (stepIdx === 7) {
         overlay.querySelectorAll("[data-pace]").forEach((btn) => {
           btn.onclick = () => {
             state.weeklyPaceKg = parseFloat(btn.dataset.pace);
@@ -687,6 +799,47 @@
             render();
           };
         });
+      } else if (stepIdx === 8) {
+        const toggleBtn = document.getElementById("obToggleCustomMacros");
+        const cIn = document.getElementById("obCustomCal");
+        const pIn = document.getElementById("obCustomProt");
+        const cbIn = document.getElementById("obCustomCarb");
+        const fIn = document.getElementById("obCustomFat");
+        if (toggleBtn) {
+          toggleBtn.onclick = () => {
+            if (state.customMacros || state.experienceLevel === "expert" || state.experienceLevel === "pro") {
+              state.customMacros = false;
+              const autoP = window.ntComputePlan({ ...state, customMacros: false });
+              state.customCal = autoP.cal;
+              state.customProt = autoP.prot;
+              state.customCarb = autoP.carb;
+              state.customFat = autoP.fat;
+            } else {
+              const autoP = window.ntComputePlan(state);
+              state.customMacros = true;
+              state.customCal = autoP.cal;
+              state.customProt = autoP.prot;
+              state.customCarb = autoP.carb;
+              state.customFat = autoP.fat;
+            }
+            render();
+          };
+        }
+        const syncCustom = () => {
+          state.customMacros = true;
+          if (cIn) state.customCal = clamp(parseInt(cIn.value, 10) || 2000, 500, 15000);
+          if (pIn) state.customProt = clamp(parseInt(pIn.value, 10) || 150, 10, 1000);
+          if (cbIn) state.customCarb = clamp(parseInt(cbIn.value, 10) || 0, 0, 2000);
+          if (fIn) state.customFat = clamp(parseInt(fIn.value, 10) || 0, 0, 1000);
+          const p = window.ntComputePlan(state);
+          const bpCal = document.getElementById("obBpCal");
+          const bpProt = document.getElementById("obBpProt");
+          const bpOther = document.getElementById("obBpOtherMacros");
+          if (bpCal) bpCal.textContent = p.cal;
+          if (bpProt) bpProt.textContent = `${p.prot}g P`;
+          if (bpOther) bpOther.textContent = `Carbs ${p.carb}g · Fat ${p.fat}g`;
+        };
+        [cIn, pIn, cbIn, fIn].forEach((inp) => inp && inp.addEventListener("input", syncCustom));
       }
     }
 

@@ -15,7 +15,7 @@ rules_version = '2';
 //   - scans: list of maps (optional, max 100 items) - Recent AI food scan summaries
 //   - goals: map (optional, keys in ['cal', 'prot', 'carb', 'fat'], numbers 0..100000) - Daily nutrition targets
 //   - waterByDate: map (optional, max 3660 entries) - Daily water intake keyed by YYYY-MM-DD
-//   - waterGoalLitres: number (optional, 0..50) - Daily water goal in litres
+//   - waterGoalLitres: number (optional, 0..20) - Daily water goal in litres
 //   - waterGoalGlasses: number (optional, 0..100) - Daily water goal in glasses
 //   - waterGlassMl: number (optional, 100..2000) - User's chosen water container size in ml
 //   - onboardingCompleted: bool (optional) - Whether user completed onboarding
@@ -28,11 +28,13 @@ rules_version = '2';
 //       - unitSystem: string (optional, in ['metric', 'imperial'])
 //       - dietType: string (optional, in ['veg', 'eggetarian', 'non-veg'])
 //       - nonVegFrequency: string (optional, in ['none', '1-2', '3-5', 'daily'])
-//       - goalType: string (optional, in ['cut', 'maintain', 'gain'])
+//       - goalType: string (optional, in ['cut', 'maintain', 'recomp', 'gain'])
 //       - activityLevel: string (optional, in ['sedentary', 'light', 'moderate', 'active'])
+//       - experienceLevel: string (optional, in ['beginner', 'intermediate', 'expert', 'pro'])
+//       - customMacros: bool (optional)
 //       - weeklyPaceKg: number (optional, -2.0..2.0)
 //       - monthlyPaceKg: number (optional, -8.0..8.0)
-//       - dailyWaterLitres: number (optional, 0..10)
+//       - dailyWaterLitres: number (optional, 0..20)
 //       - completedAt: string (optional, <= 64 chars, ISO 8601 timestamp)
 //   - weightLogs: list of maps (optional, max 1000 items, allows []) - Weight progress entries { date, weightKg, note }
 //
@@ -113,6 +115,8 @@ service cloud.firestore {
           'nonVegFrequency',
           'goalType',
           'activityLevel',
+          'experienceLevel',
+          'customMacros',
           'weeklyPaceKg',
           'monthlyPaceKg',
           'dailyWaterLitres',
@@ -135,15 +139,19 @@ service cloud.firestore {
         (!('nonVegFrequency' in onboarding) ||
           (onboarding.nonVegFrequency is string && onboarding.nonVegFrequency in ['none', '1-2', '3-5', 'daily'])) &&
         (!('goalType' in onboarding) ||
-          (onboarding.goalType is string && onboarding.goalType in ['cut', 'maintain', 'gain'])) &&
+          (onboarding.goalType is string && onboarding.goalType in ['cut', 'maintain', 'recomp', 'gain'])) &&
         (!('activityLevel' in onboarding) ||
           (onboarding.activityLevel is string && onboarding.activityLevel in ['sedentary', 'light', 'moderate', 'active'])) &&
+        (!('experienceLevel' in onboarding) ||
+          (onboarding.experienceLevel is string && onboarding.experienceLevel in ['beginner', 'intermediate', 'expert', 'pro'])) &&
+        (!('customMacros' in onboarding) ||
+          onboarding.customMacros is bool) &&
         (!('weeklyPaceKg' in onboarding) ||
           (onboarding.weeklyPaceKg is number && onboarding.weeklyPaceKg >= -2.0 && onboarding.weeklyPaceKg <= 2.0)) &&
         (!('monthlyPaceKg' in onboarding) ||
           (onboarding.monthlyPaceKg is number && onboarding.monthlyPaceKg >= -8.0 && onboarding.monthlyPaceKg <= 8.0)) &&
         (!('dailyWaterLitres' in onboarding) ||
-          (onboarding.dailyWaterLitres is number && onboarding.dailyWaterLitres >= 0 && onboarding.dailyWaterLitres <= 10)) &&
+          (onboarding.dailyWaterLitres is number && onboarding.dailyWaterLitres >= 0 && onboarding.dailyWaterLitres <= 20)) &&
         (!('completedAt' in onboarding) ||
           (onboarding.completedAt is string &&
            onboarding.completedAt.size() <= 64 &&
@@ -190,7 +198,7 @@ service cloud.firestore {
         (!('waterGoalLitres' in data) ||
           (data.waterGoalLitres is number &&
            data.waterGoalLitres >= 0 &&
-           data.waterGoalLitres <= 50)) &&
+           data.waterGoalLitres <= 20)) &&
         (!('waterGoalGlasses' in data) ||
           (data.waterGoalGlasses is number &&
            data.waterGoalGlasses >= 0 &&
