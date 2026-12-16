@@ -100,6 +100,7 @@
   [data-theme="dark"] .btn-primary {
     background: var(--accent-btn);
     border-color: var(--accent-btn);
+    box-shadow: 0 0 24px rgba(234, 76, 15, 0.25);
   }
   .btn-primary:hover {
     background: var(--accent-hover);
@@ -120,9 +121,9 @@
     border-color: var(--slate);
   }
   [data-theme="dark"] .btn-slate {
-    background: #F4F0E8;
-    color: #131514;
-    border-color: #F4F0E8;
+    background: #FFFFFF;
+    color: #000000;
+    border-color: #FFFFFF;
   }
   .btn-slate:hover { opacity: 0.9; }
 
@@ -194,7 +195,7 @@
   /* Right Slate Panel & Interactive Kitchen Expo Ticket */
   .hero-slate {
     background: var(--slate);
-    color: #F4F5F2;
+    color: #FFFFFF;
     padding: 3rem 2.75rem;
     display: flex;
     flex-direction: column;
@@ -216,7 +217,7 @@
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #B4B0A6;
+    color: #9A9AA6;
     margin-right: auto;
   }
   .dish-pill {
@@ -224,17 +225,17 @@
     font-weight: 600;
     padding: 0.36rem 0.75rem;
     border-radius: var(--radius-pill);
-    border: 1px solid #3C423D;
-    background: #202522;
-    color: #E3DFD5;
+    border: 1px solid #26262E;
+    background: #0A0A0D;
+    color: #D8D8E0;
     cursor: pointer;
     transition: all 0.16s var(--ease-out);
   }
-  .dish-pill:hover { border-color: #828A83; color: #FFFFFF; }
+  .dish-pill:hover { border-color: #5C5C6C; color: #FFFFFF; }
   .dish-pill.active {
-    background: #F4F5F2;
-    color: #161917;
-    border-color: #F4F5F2;
+    background: #FFFFFF;
+    color: #000000;
+    border-color: #FFFFFF;
   }
 
   .expo-ticket {
@@ -248,8 +249,9 @@
     box-shadow: var(--shadow-ticket);
   }
   [data-theme="dark"] .expo-ticket {
-    background: #1E221F;
-    color: #F4F0E8;
+    background: #07070A;
+    color: #FFFFFF;
+    border: 1px solid #22222A;
   }
   .ticket-head {
     display: flex;
@@ -273,7 +275,7 @@
     color: #555C57;
     margin-top: 0.2rem;
   }
-  [data-theme="dark"] .ticket-meta { color: #9E988D; }
+  [data-theme="dark"] .ticket-meta { color: #8A8A96; }
   .ticket-status {
     font-family: var(--font-mono);
     font-size: 0.75rem;
@@ -640,7 +642,9 @@
   .close-band {
     padding: 4.5rem 2.5rem;
     background: var(--slate);
-    color: #F4F5F2;
+    color: #FFFFFF;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
   }
   .close-inner {
     max-width: 1160px;

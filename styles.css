@@ -45,36 +45,36 @@
 }
 
 [data-theme="dark"] {
-  --bg: #131514;
-  --bg-alt: #191C1A;
-  --surface: #1E221F;
-  --surface-2: #272C28;
-  --slate: #0D0F0E;
-  --slate-surface: #181B19;
-  --text: #F4F0E8;
-  --text-2: #C4BEB2;
-  --text-3: #958F84;
-  --border: #2F3531;
-  --border-strong: #4A524C;
+  --bg: #000000;
+  --bg-alt: #030304;
+  --surface: #050507;
+  --surface-2: #101015;
+  --slate: #000000;
+  --slate-surface: #050507;
+  --text: #FFFFFF;
+  --text-2: #C6C6D0;
+  --text-3: #848490;
+  --border: #202028;
+  --border-strong: #363644;
 
-  --accent: #E6764E;
-  --accent-hover: #F08762;
-  --accent-btn: #C4461F;
-  --accent-btn-hover: #D65128;
+  --accent: #FF6B2C;
+  --accent-hover: #FF854F;
+  --accent-btn: #EA4C0F;
+  --accent-btn-hover: #FF5D1F;
   --accent-ink: #FFFFFF;
-  --accent-soft: rgba(230, 118, 78, 0.14);
+  --accent-soft: rgba(255, 107, 44, 0.14);
 
-  --green: #54BA7D;
-  --green-soft: rgba(84, 186, 125, 0.13);
-  --amber: #E5AA3E;
-  --amber-soft: rgba(229, 170, 62, 0.13);
-  --blue: #6AAAE8;
-  --blue-soft: rgba(106, 170, 232, 0.13);
-  --red: #EE6F68;
-  --red-soft: rgba(238, 111, 104, 0.13);
+  --green: #32D583;
+  --green-soft: rgba(50, 213, 131, 0.14);
+  --amber: #FDB022;
+  --amber-soft: rgba(253, 176, 34, 0.14);
+  --blue: #53B1FD;
+  --blue-soft: rgba(83, 177, 253, 0.14);
+  --red: #F97066;
+  --red-soft: rgba(249, 112, 102, 0.14);
 
-  --shadow-float: 0 20px 46px rgba(0, 0, 0, 0.45);
-  --shadow-ticket: 0 22px 48px rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 22px 54px rgba(0, 0, 0, 0.92);
+  --shadow-ticket: 0 24px 60px rgba(0, 0, 0, 0.96);
   color-scheme: dark;
 }
 
@@ -210,8 +210,8 @@ textarea {
   animation: toastIn 0.22s var(--ease-out);
 }
 [data-theme="dark"] .toast {
-  background: #F4F0E8;
-  color: #131514;
+  background: #FFFFFF;
+  color: #000000;
 }
 
 @keyframes toastIn {
@@ -293,12 +293,17 @@ textarea {
   border-color: var(--accent);
 }
 [data-theme="dark"] .ob-overlay .btn-primary {
-  background: var(--accent-btn, #C4461F);
-  border-color: var(--accent-btn, #C4461F);
+  background: var(--accent-btn, #EA4C0F);
+  border-color: var(--accent-btn, #EA4C0F);
+  box-shadow: 0 0 22px rgba(234, 76, 15, 0.28);
 }
 .ob-overlay .btn-primary:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
+}
+[data-theme="dark"] .ob-overlay .btn-primary:hover {
+  background: var(--accent-btn-hover, #FF5D1F);
+  border-color: var(--accent-btn-hover, #FF5D1F);
 }
 .ob-overlay .btn-lg {
   padding: 0.85rem 1.45rem;
