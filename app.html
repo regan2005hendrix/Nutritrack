@@ -442,6 +442,7 @@
     justify-content: center;
   }
   .icon-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .icon-btn.btn-ui-primary, .icon-btn.btn-ui-primary:hover { color: #FFFFFF; }
   .icon-btn.danger:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
 
   .empty-box {
@@ -975,16 +976,10 @@
               <span class="panel-sub" style="margin-left:0.55rem" id="waterSummaryText"><span class="num">0 / 6</span> (<span class="num">0.0L / 1.5L</span>)</span>
             </div>
             <div style="display:flex;gap:0.4rem;align-items:center">
-              <button class="btn-ui" type="button" onclick="adjustWater(-1)" style="padding:0.32rem 0.58rem;font-size:0.78rem" aria-label="Remove one serving">−</button>
-              <button class="btn-ui btn-ui-primary" type="button" id="waterAddBtn" onclick="adjustWater(1)" style="padding:0.32rem 0.65rem;font-size:0.78rem">+ Add</button>
-              <button class="btn-ui" type="button" onclick="resetWater()" style="padding:0.32rem 0.6rem;font-size:0.76rem">Reset</button>
+              <button class="icon-btn" type="button" onclick="adjustWater(-1)" aria-label="Remove one serving">−</button>
+              <button class="icon-btn btn-ui-primary" type="button" id="waterAddBtn" onclick="adjustWater(1)" aria-label="Add one serving" style="font-size:1.05rem;font-weight:700">+</button>
+              <button class="btn-ui" type="button" onclick="resetWater()" style="padding:0.32rem 0.65rem;font-size:0.76rem">Reset</button>
             </div>
-          </div>
-          <div class="filter-chips" id="todayWaterSizeChips" style="margin-bottom:0.65rem" role="group" aria-label="Water container capacity">
-            <button class="chip-btn active" type="button" data-gml="250" onclick="setWaterGlassMl(250)">250ml</button>
-            <button class="chip-btn" type="button" data-gml="500" onclick="setWaterGlassMl(500)">500ml</button>
-            <button class="chip-btn" type="button" data-gml="750" onclick="setWaterGlassMl(750)">750ml</button>
-            <button class="chip-btn" type="button" data-gml="1000" onclick="setWaterGlassMl(1000)">1L</button>
           </div>
           <div class="water-track"><div class="water-fill" id="waterProgressBar" style="width:0%"></div></div>
           <div class="water-glasses" id="waterGlasses"></div>
@@ -1832,8 +1827,6 @@ function syncWaterSizeChips() {
   });
   const sub = document.getElementById("profWaterSizeSub");
   if (sub) sub.textContent = `Container size: ${fmtGlassMl(ml)} per serving`;
-  const addBtn = document.getElementById("waterAddBtn");
-  if (addBtn) addBtn.textContent = `+ ${fmtGlassMl(ml)}`;
 }
 
 async function setWaterGlassMl(ml) {
