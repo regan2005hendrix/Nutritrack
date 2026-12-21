@@ -13,8 +13,20 @@
     firebase.initializeApp(firebaseConfig);
   }
 
-  window.ntAuth = typeof firebase !== "undefined" ? firebase.auth() : null;
-  window.ntDb = typeof firebase !== "undefined" ? firebase.firestore() : null;
+  window.ntAuth =
+    typeof firebase !== "undefined" && typeof firebase.auth === "function"
+      ? firebase.auth()
+      : null;
+  window.ntDb =
+    typeof firebase !== "undefined" && typeof firebase.firestore === "function"
+      ? firebase.firestore()
+      : null;
+  window.ntEnsureDb = function () {
+    if (!window.ntDb && typeof firebase !== "undefined" && typeof firebase.firestore === "function") {
+      window.ntDb = firebase.firestore();
+    }
+    return window.ntDb;
+  };
 
   window.ntLocalToday = function () {
     const d = new Date();

@@ -5,6 +5,87 @@ const JWKS_URL =
   "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
+const RETRYABLE_STATUSES = new Set([404, 429, 500, 502, 503, 504]);
+const MIN_IMAGE_BASE64_LENGTH = 64;
+const MAX_IMAGE_BASE64_LENGTH = 4_500_000;
+const MAX_INGREDIENTS = 12;
+
+function createApiError(message, { retryable = true, clientStatus = null } = {}) {
+  const err = new Error(message);
+  err.retryable = retryable;
+  if (clientStatus) err.clientStatus = clientStatus;
+  return err;
+}
+
+function cleanText(value, maxLen, fallback = "") {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.replace(/\s+/g, " ").trim();
+  return trimmed ? trimmed.slice(0, maxLen) : fallback;
+}
+
+function sanitizeNumber(value, { max, decimals = 1, nullable = false }) {
+  if (value === null || value === undefined || typeof value === "boolean") {
+    return nullable ? null : 0;
+  }
+  if (typeof value === "string" && value.trim() === "") {
+    return nullable ? null : 0;
+  }
+  const num = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(num)) {
+    return nullable ? null : 0;
+  }
+  const clamped = Math.max(0, Math.min(max, num));
+  if (decimals === 0) return Math.round(clamped);
+  const factor = 10 ** decimals;
+  return Math.round(clamped * factor) / factor;
+}
+
+function sanitizeIngredients(value) {
+  if (!Array.isArray(value)) return [];
+  const list = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const name = cleanText(item.name, 80);
+    if (!name) continue;
+    list.push({
+      name,
+      amount: cleanText(item.amount, 60),
+      note: cleanText(item.note, 160)
+    });
+    if (list.length >= MAX_INGREDIENTS) break;
+  }
+  return list;
+}
+
+function sanitizeNutritionResult(parsed) {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return null;
+  }
+  if (parsed.not_food === true) {
+    return {
+      not_food: true,
+      reason: cleanText(parsed.reason, 240, "This image does not appear to show food or drink.")
+    };
+  }
+  return {
+    name: cleanText(parsed.name, 120, "Scanned Meal"),
+    serving: cleanText(parsed.serving, 120, "1 serving"),
+    calories: sanitizeNumber(parsed.calories, { max: 10000, decimals: 0 }),
+    protein: sanitizeNumber(parsed.protein, { max: 500, decimals: 1 }),
+    carbs: sanitizeNumber(parsed.carbs, { max: 1000, decimals: 1 }),
+    fat: sanitizeNumber(parsed.fat, { max: 500, decimals: 1 }),
+    fiber: sanitizeNumber(parsed.fiber, { max: 200, decimals: 1, nullable: true }),
+    sugar: sanitizeNumber(parsed.sugar, { max: 500, decimals: 1, nullable: true }),
+    sodium: sanitizeNumber(parsed.sodium, { max: 20000, decimals: 0, nullable: true }),
+    saturatedFat: sanitizeNumber(parsed.saturatedFat, { max: 250, decimals: 1, nullable: true }),
+    cholesterol: sanitizeNumber(parsed.cholesterol, { max: 5000, decimals: 0, nullable: true }),
+    vitaminC: sanitizeNumber(parsed.vitaminC, { max: 5000, decimals: 1, nullable: true }),
+    iron: sanitizeNumber(parsed.iron, { max: 200, decimals: 1, nullable: true }),
+    calcium: sanitizeNumber(parsed.calcium, { max: 5000, decimals: 0, nullable: true }),
+    insight: cleanText(parsed.insight, 500),
+    ingredients: sanitizeIngredients(parsed.ingredients)
+  };
+}
 
 let cachedJwks = null;
 let cachedJwksExpires = 0;
@@ -135,24 +216,52 @@ All numeric values must be plain numbers. List 4-10 main ingredients.`;
           body
         }
       );
-      const data = await res.json();
-      if (!res.ok || data.error) {
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
         lastError = data?.error?.message || `HTTP ${res.status} from ${model}`;
-        if (res.status === 404 || res.status === 429 || res.status === 503) continue;
-        throw new Error(lastError);
+        if (RETRYABLE_STATUSES.has(res.status)) continue;
+        throw createApiError(lastError, { retryable: false });
       }
-      const raw = (data.candidates?.[0]?.content?.parts || []).map((b) => b.text || "").join("");
+      if (data?.error) {
+        const errCode = Number(data.error.code);
+        lastError = data.error.message || `Error from ${model}`;
+        if (RETRYABLE_STATUSES.has(errCode)) continue;
+        throw createApiError(lastError, { retryable: false });
+      }
+      const candidate = data?.candidates?.[0];
+      if (data?.promptFeedback?.blockReason || candidate?.finishReason === "SAFETY") {
+        throw createApiError(
+          "This image could not be analyzed due to safety filters. Please try a different food photo.",
+          { retryable: false, clientStatus: 422 }
+        );
+      }
+      const raw = (candidate?.content?.parts || []).map((b) => b.text || "").join("");
       const match = raw.match(/\{[\s\S]*\}/);
       if (!match) {
         lastError = "Model did not return valid nutrition JSON.";
         continue;
       }
-      return JSON.parse(match[0]);
+      let parsed;
+      try {
+        parsed = JSON.parse(match[0]);
+      } catch {
+        lastError = "Model did not return valid nutrition JSON.";
+        continue;
+      }
+      const sanitized = sanitizeNutritionResult(parsed);
+      if (!sanitized) {
+        lastError = "Model did not return valid nutrition JSON.";
+        continue;
+      }
+      return sanitized;
     } catch (err) {
-      lastError = err.message || lastError;
+      if (err && err.retryable === false) {
+        throw err;
+      }
+      lastError = err?.message || lastError;
     }
   }
-  throw new Error(lastError);
+  throw createApiError(lastError, { retryable: false });
 }
 
 export default {
@@ -204,18 +313,28 @@ export default {
     if (!imageBase64 || typeof imageBase64 !== "string") {
       return jsonResponse({ error: "Missing food image payload." }, 400, origin);
     }
-    if (imageBase64.length > 4_500_000) {
+    if (imageBase64.length > MAX_IMAGE_BASE64_LENGTH) {
       return jsonResponse({ error: "Image is too large. Please upload a smaller photo." }, 413, origin);
     }
+    const cleanImage = imageBase64.trim();
+    if (cleanImage.length < MIN_IMAGE_BASE64_LENGTH) {
+      return jsonResponse(
+        { error: "Image payload is empty or too small. Please upload a valid food photo." },
+        400,
+        origin
+      );
+    }
 
-    const cleanMime = ALLOWED_MIME.has(mimeType) ? mimeType : "image/jpeg";
+    const normalizedMime = typeof mimeType === "string" ? mimeType.trim().toLowerCase() : "";
+    const cleanMime = ALLOWED_MIME.has(normalizedMime) ? normalizedMime : "image/jpeg";
 
     try {
-      const result = await callGemini(apiKey, cleanMime, imageBase64, hint);
+      const result = await callGemini(apiKey, cleanMime, cleanImage, hint);
       return jsonResponse(result, 200, origin);
     } catch (err) {
       console.error("Gemini scan error:", err.message);
-      return jsonResponse({ error: err.message || "Food analysis failed." }, 502, origin);
+      const status = err?.clientStatus || 502;
+      return jsonResponse({ error: err.message || "Food analysis failed." }, status, origin);
     }
   }
 };

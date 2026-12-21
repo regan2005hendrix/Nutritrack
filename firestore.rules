@@ -35,6 +35,11 @@ rules_version = '2';
 //       - weeklyPaceKg: number (optional, -2.0..2.0)
 //       - monthlyPaceKg: number (optional, -8.0..8.0)
 //       - dailyWaterLitres: number (optional, 0..20)
+//       - waterGlassMl: number (optional, 100..2000)
+//       - customCal: number (optional, 0..15000) - 0 when inactive, 500..15000 when set
+//       - customProt: number (optional, 0..1000)
+//       - customCarb: number (optional, 0..2000)
+//       - customFat: number (optional, 0..1000)
 //       - completedAt: string (optional, <= 64 chars, ISO 8601 timestamp)
 //   - weightLogs: list of maps (optional, max 1000 items, allows []) - Weight progress entries { date, weightKg, note }
 //
@@ -120,6 +125,11 @@ service cloud.firestore {
           'weeklyPaceKg',
           'monthlyPaceKg',
           'dailyWaterLitres',
+          'waterGlassMl',
+          'customCal',
+          'customProt',
+          'customCarb',
+          'customFat',
           'completedAt'
         ]) &&
         (!('age' in onboarding) ||
@@ -152,6 +162,16 @@ service cloud.firestore {
           (onboarding.monthlyPaceKg is number && onboarding.monthlyPaceKg >= -8.0 && onboarding.monthlyPaceKg <= 8.0)) &&
         (!('dailyWaterLitres' in onboarding) ||
           (onboarding.dailyWaterLitres is number && onboarding.dailyWaterLitres >= 0 && onboarding.dailyWaterLitres <= 20)) &&
+        (!('waterGlassMl' in onboarding) ||
+          (onboarding.waterGlassMl is number && onboarding.waterGlassMl >= 100 && onboarding.waterGlassMl <= 2000)) &&
+        (!('customCal' in onboarding) ||
+          (onboarding.customCal is number && onboarding.customCal >= 0 && onboarding.customCal <= 15000)) &&
+        (!('customProt' in onboarding) ||
+          (onboarding.customProt is number && onboarding.customProt >= 0 && onboarding.customProt <= 1000)) &&
+        (!('customCarb' in onboarding) ||
+          (onboarding.customCarb is number && onboarding.customCarb >= 0 && onboarding.customCarb <= 2000)) &&
+        (!('customFat' in onboarding) ||
+          (onboarding.customFat is number && onboarding.customFat >= 0 && onboarding.customFat <= 1000)) &&
         (!('completedAt' in onboarding) ||
           (onboarding.completedAt is string &&
            onboarding.completedAt.size() <= 64 &&
