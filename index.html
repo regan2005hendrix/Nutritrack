@@ -3,48 +3,47 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#F4F5F2"/>
+<meta name="description" content="NutriTrac is a kitchen-clear daily nutrition ledger with AI food photo scanning, custom macro and 250ml–1L hydration targets, and weekly, monthly, and yearly stats."/>
 <title>NutriTrac — Kitchen-Clear Nutrition &amp; AI Meal Ledger</title>
+<script>(function(){try{var p=new URLSearchParams(location.search).get("theme");
+var t=p==="dark"||p==="light"?p:(localStorage.getItem("nutritrac_theme")||localStorage.getItem("nourish_theme")||"light");
+if(t!=="dark")t="light";
+document.documentElement.setAttribute("data-theme",t);
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#000000":"#F4F5F2");}catch(_){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=JetBrains+Mono:wght@700&family=Manrope:wght@400;600;700&display=swap" media="print" onload="this.media='all'"/>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=JetBrains+Mono:wght@700&family=Manrope:wght@400;600;700&display=swap"/></noscript>
 <link rel="stylesheet" href="styles.css"/>
 <style>
   .view { display: none; }
   .view.active { display: block; }
+  .btn[hidden],
+  .view[hidden],
+  .spec-panel[hidden],
+  .auth-panel[hidden],
+  .mobile-nav[hidden],
+  .ob-plan-banner[hidden] { display: none; }
 
-  /* Top Navigation Rail */
+  /* ── Top Navigation Rail ── */
   .site-nav {
     position: sticky;
     top: 0;
-    z-index: 100;
+    z-index: var(--z-sticky);
     height: 64px;
     padding: 0 clamp(1rem, 4vw, 3.5rem);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.75rem;
     background: var(--bg);
     border-bottom: 1px solid var(--border-strong);
   }
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    color: var(--text);
-    text-decoration: none;
-    cursor: pointer;
-    background: none;
-    border: none;
-  }
-  .brand-mark {
-    width: 12px;
-    height: 12px;
-    border-radius: 3px;
-    background: var(--accent);
-    display: inline-block;
+  .site-nav .brand {
+    font-size: 1.32rem;
+    min-height: 44px;
   }
   .nav-links {
     display: flex;
@@ -56,85 +55,67 @@
     font-weight: 600;
     color: var(--text-2);
     text-decoration: none;
-    transition: color 0.18s var(--ease-out);
+    transition: color var(--dur-fast) var(--ease-out);
   }
   .nav-link:hover { color: var(--accent); }
   .nav-actions {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.55rem;
   }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    font-size: 0.86rem;
-    font-weight: 700;
-    border-radius: var(--radius-sm);
-    padding: 0.56rem 1.05rem;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: background-color 0.18s var(--ease-out), border-color 0.18s var(--ease-out), color 0.18s var(--ease-out), transform 0.18s var(--ease-out);
-    text-decoration: none;
-  }
-  .btn:active { transform: translateY(1px); }
-  .btn-theme {
-    background: var(--bg-alt);
-    border-color: var(--border);
-    color: var(--text-2);
-    padding: 0.5rem 0.8rem;
-  }
-  .btn-theme:hover { border-color: var(--border-strong); color: var(--text); }
-  .btn-outline {
-    background: transparent;
-    border-color: var(--border-strong);
-    color: var(--text);
-  }
-  .btn-outline:hover { background: var(--bg-alt); }
-  .btn-primary {
-    background: var(--accent);
-    color: var(--accent-ink);
-    border-color: var(--accent);
-  }
-  [data-theme="dark"] .btn-primary {
-    background: var(--accent-btn);
-    border-color: var(--accent-btn);
-    box-shadow: 0 0 24px rgba(234, 76, 15, 0.25);
-  }
-  .btn-primary:hover {
-    background: var(--accent-hover);
-    border-color: var(--accent-hover);
-  }
-  [data-theme="dark"] .btn-primary:hover {
-    background: var(--accent-btn-hover);
-    border-color: var(--accent-btn-hover);
-  }
-  .btn-lg {
-    padding: 0.9rem 1.55rem;
-    font-size: 0.95rem;
-    border-radius: var(--radius-md);
-  }
-  .btn-slate {
-    background: var(--slate);
-    color: #F4F5F2;
-    border-color: var(--slate);
-  }
-  [data-theme="dark"] .btn-slate {
-    background: #FFFFFF;
-    color: #000000;
-    border-color: #FFFFFF;
-  }
-  .btn-slate:hover { opacity: 0.9; }
+  .nav-menu-btn { display: none; }
 
-  /* First Viewport Split Hero */
+  /* Mobile navigation drawer */
+  .mobile-nav {
+    position: sticky;
+    top: 64px;
+    z-index: calc(var(--z-sticky) - 1);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 0.85rem 1.25rem 1.25rem;
+    box-shadow: var(--shadow-float);
+  }
+  .mobile-nav[hidden] { display: none; }
+  .mobile-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 0.85rem;
+  }
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0.55rem 0.25rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.96rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .mobile-nav-link:last-child { border-bottom: none; }
+  .mobile-nav-link:hover { color: var(--accent); }
+  .mobile-nav-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .mobile-nav-actions .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  /* ── Split First Viewport Hero ── */
   .hero-split {
     display: grid;
     grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
-    min-height: clamp(600px, calc(100vh - 64px), 840px);
+    min-height: clamp(600px, calc(100dvh - 64px), 840px);
   }
   .hero-copy {
-    padding: 3.25rem 3rem;
+    background: var(--bg);
+    padding: clamp(2.5rem, 4vw, 3.5rem) clamp(1.5rem, 4vw, 3.25rem);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -145,6 +126,13 @@
   .hero-main {
     max-width: 580px;
     margin: auto 0;
+  }
+  .hero-kicker {
+    margin-bottom: 1.05rem;
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.35;
+    text-align: left;
   }
   .hero-h1 {
     font-family: var(--font-display);
@@ -161,7 +149,7 @@
     color: var(--accent);
   }
   .hero-lead {
-    font-size: 1.08rem;
+    font-size: 1.06rem;
     line-height: 1.65;
     color: var(--text-2);
     max-width: 48ch;
@@ -170,38 +158,42 @@
   .hero-cta-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.85rem;
+    gap: 0.8rem;
     align-items: center;
   }
   .hero-rail-foot {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.25rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--border);
   }
   .rail-item-title {
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     font-weight: 700;
     color: var(--text);
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.25rem;
   }
   .rail-item-desc {
     font-size: 0.8rem;
     color: var(--text-3);
-    line-height: 1.45;
+    line-height: 1.48;
   }
 
-  /* Right Slate Panel & Interactive Kitchen Expo Ticket */
+  /* ── Right Slate / OLED Panel & Live Kitchen Expo Ticket ── */
   .hero-slate {
     background: var(--slate);
-    color: #FFFFFF;
-    padding: 3rem 2.75rem;
+    color: var(--bg);
+    padding: clamp(2.25rem, 4vw, 3.25rem) clamp(1.5rem, 3.5vw, 2.75rem);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 1.15rem;
+    gap: 1.1rem;
     min-width: 0;
+  }
+  [data-theme="dark"] .hero-slate {
+    background: var(--bg-alt);
+    color: var(--text);
   }
   .dish-switcher {
     display: flex;
@@ -215,91 +207,132 @@
   .dish-switcher-lbl {
     font-family: var(--font-mono);
     font-size: 0.72rem;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #9A9AA6;
+    color: rgba(244, 245, 242, 0.72);
     margin-right: auto;
   }
-  .dish-pill {
+  [data-theme="dark"] .dish-switcher-lbl {
+    color: var(--text-3);
+  }
+  .dish-switcher .dish-pill {
+    min-height: 36px;
     font-size: 0.76rem;
     font-weight: 600;
-    padding: 0.36rem 0.75rem;
+    padding: 0.36rem 0.78rem;
     border-radius: var(--radius-pill);
-    border: 1px solid #26262E;
-    background: #0A0A0D;
-    color: #D8D8E0;
+    border: 1px solid rgba(244, 245, 242, 0.24);
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(244, 245, 242, 0.9);
     cursor: pointer;
-    transition: all 0.16s var(--ease-out);
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   }
-  .dish-pill:hover { border-color: #5C5C6C; color: #FFFFFF; }
-  .dish-pill.active {
+  .dish-switcher .dish-pill:hover {
+    border-color: rgba(244, 245, 242, 0.62);
+    color: #FFFFFF;
+  }
+  .dish-switcher .dish-pill.active {
     background: #FFFFFF;
     color: #000000;
     border-color: #FFFFFF;
   }
+  [data-theme="dark"] .dish-switcher .dish-pill {
+    border-color: var(--border-control);
+    background: var(--surface);
+    color: var(--text-2);
+  }
+  [data-theme="dark"] .dish-switcher .dish-pill:hover {
+    border-color: var(--text);
+    color: var(--text);
+  }
+  [data-theme="dark"] .dish-switcher .dish-pill.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
 
   .expo-ticket {
-    background: #F7F8F5;
-    color: #161917;
+    background: var(--surface);
+    color: var(--text);
     border-radius: var(--radius-lg);
-    padding: 1.55rem;
+    border: 1px solid var(--border);
+    padding: 1.5rem;
     max-width: 520px;
     width: 100%;
     margin: 0 auto;
     box-shadow: var(--shadow-ticket);
   }
   [data-theme="dark"] .expo-ticket {
-    background: #07070A;
-    color: #FFFFFF;
-    border: 1px solid #22222A;
+    border-color: var(--border-strong);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .expo-ticket {
+      transition: transform 280ms var(--ease-out), border-color var(--dur-med) var(--ease-out);
+    }
+    .expo-ticket:hover {
+      transform: translateY(-3px);
+    }
   }
   .ticket-head {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 1rem;
+    gap: 0.85rem;
     padding-bottom: 1rem;
     border-bottom: 1.5px dashed var(--border-strong);
-    margin-bottom: 1.1rem;
+    margin-bottom: 1.05rem;
   }
-  [data-theme="light"] .ticket-head { border-color: #161917; }
   .ticket-title {
     font-family: var(--font-display);
     font-size: 1.35rem;
     font-weight: 800;
     letter-spacing: -0.02em;
+    color: var(--text);
   }
   .ticket-meta {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: #555C57;
-    margin-top: 0.2rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-3);
+    margin-top: 0.25rem;
+    letter-spacing: 0.03em;
   }
-  [data-theme="dark"] .ticket-meta { color: #8A8A96; }
   .ticket-status {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
     padding: 0.28rem 0.68rem;
     border: 1px solid currentColor;
     border-radius: var(--radius-pill);
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #1E6B40;
+    color: var(--green);
+    background: var(--green-soft);
     white-space: nowrap;
   }
-  [data-theme="dark"] .ticket-status { color: #54BA7D; }
+  .ticket-status.is-warn {
+    color: var(--amber);
+    background: var(--amber-soft);
+  }
+  .ticket-status.is-over {
+    color: var(--red);
+    background: var(--red-soft);
+  }
 
   .ticket-budget {
     display: flex;
     align-items: center;
     gap: 1.15rem;
-    background: #EAECE7;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
     border-radius: var(--radius-md);
     padding: 0.95rem 1.05rem;
     margin-bottom: 1rem;
   }
-  [data-theme="dark"] .ticket-budget { background: #272C28; }
+  [data-theme="dark"] .ticket-budget {
+    background: var(--surface-2);
+  }
 
   .mini-ring {
     width: 72px;
@@ -307,16 +340,26 @@
     position: relative;
     flex-shrink: 0;
   }
-  .mini-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-  .mini-ring-track { fill: none; stroke: rgba(22, 25, 23, 0.14); stroke-width: 7; }
-  [data-theme="dark"] .mini-ring-track { stroke: rgba(244, 240, 232, 0.14); }
+  .mini-ring svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+  .mini-ring-track {
+    fill: none;
+    stroke: var(--border-control);
+    stroke-opacity: 0.35;
+    stroke-width: 7;
+  }
   .mini-ring-fill {
     fill: none;
-    stroke: #1E6B40;
+    stroke: var(--green);
     stroke-width: 7;
     stroke-linecap: round;
-    transition: stroke-dasharray 0.35s var(--ease-out), stroke 0.25s;
+    transition: stroke-dasharray 320ms var(--ease-out), stroke var(--dur-med) var(--ease-out);
   }
+  .mini-ring-fill.is-warn { stroke: var(--amber); }
+  .mini-ring-fill.is-over { stroke: var(--red); }
   .mini-ring-center {
     position: absolute;
     inset: 0;
@@ -325,24 +368,34 @@
     align-items: center;
     justify-content: center;
   }
-  .mini-ring-num { font-size: 0.95rem; font-weight: 700; line-height: 1; }
-  .mini-ring-unit { font-size: 0.72rem; opacity: 0.78; margin-top: 2px; }
+  .mini-ring-num {
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text);
+  }
+  .mini-ring-unit {
+    font-size: 0.7rem;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
 
   .budget-cols {
     flex: 1;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.55rem;
   }
   .b-col-lbl {
     font-size: 0.75rem;
     font-weight: 600;
-    opacity: 0.78;
+    color: var(--text-3);
     margin-bottom: 0.15rem;
   }
   .b-col-val {
     font-size: 0.98rem;
     font-weight: 700;
+    color: var(--text);
   }
 
   .ticket-rows {
@@ -354,53 +407,93 @@
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.7rem 0;
-    border-bottom: 1px solid rgba(22, 25, 23, 0.12);
+    padding: 0.72rem 0;
+    border-bottom: 1px solid var(--border);
   }
-  [data-theme="dark"] .ticket-row { border-color: #2F3531; }
   .ticket-row:last-child { border-bottom: none; }
   .ticket-row.is-active {
-    background: rgba(184, 64, 27, 0.08);
+    background: var(--accent-soft);
     margin: 0 -0.65rem;
-    padding: 0.7rem 0.65rem;
+    padding: 0.72rem 0.65rem;
     border-radius: var(--radius-sm);
+    border-bottom-color: transparent;
   }
-  .ticket-dish { font-weight: 700; font-size: 0.93rem; margin-top: 0.25rem; }
-  .ticket-sub { font-size: 0.76rem; opacity: 0.72; margin-top: 0.1rem; }
-  .ticket-kcal { font-size: 0.98rem; font-weight: 700; white-space: nowrap; }
+  .ticket-dish {
+    font-weight: 700;
+    font-size: 0.93rem;
+    color: var(--text);
+    margin-top: 0.28rem;
+  }
+  .ticket-sub {
+    font-size: 0.76rem;
+    color: var(--text-3);
+    margin-top: 0.1rem;
+  }
+  .ticket-kcal {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .ticket-extra-note {
+    font-size: 0.76rem;
+    color: var(--text-3);
+    padding-top: 0.55rem;
+  }
 
   .ticket-action {
     margin-top: 1rem;
     width: 100%;
+    min-height: 46px;
     padding: 0.85rem 1rem;
     border-radius: var(--radius-sm);
-    border: none;
-    background: #161917;
-    color: #F4F5F2;
+    border: 1px solid var(--slate);
+    background: var(--slate);
+    color: var(--bg);
     font-weight: 700;
     font-size: 0.88rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
     cursor: pointer;
-    transition: background-color 0.18s var(--ease-out);
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-snappy);
   }
-  .ticket-action:hover { background: #9E300E; }
-  [data-theme="dark"] .ticket-action { background: #C4461F; color: #FFFFFF; }
-  [data-theme="dark"] .ticket-action:hover { background: #D65128; }
+  .ticket-action:hover {
+    background: var(--accent-btn);
+    border-color: var(--accent-btn);
+    color: var(--accent-ink);
+  }
+  .ticket-action:active { transform: scale(0.99); }
+  [data-theme="dark"] .ticket-action {
+    background: var(--accent-btn);
+    border-color: var(--accent-btn);
+    color: var(--accent-ink);
+  }
+  [data-theme="dark"] .ticket-action:hover {
+    background: var(--accent-btn-hover);
+    border-color: var(--accent-btn-hover);
+  }
 
-  /* Sections */
+  /* ── Content Sections ── */
   .section {
-    padding: 4.5rem 2.5rem;
+    padding: clamp(3.25rem, 6vw, 4.75rem) clamp(1.25rem, 4vw, 2.5rem);
   }
-  .section-alt { background: var(--bg-alt); }
-  .wrap { max-width: 1160px; margin: 0 auto; }
+  .section-alt {
+    background: var(--bg-alt);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .wrap {
+    max-width: 1160px;
+    margin: 0 auto;
+  }
   .sec-h2 {
     font-family: var(--font-display);
     font-size: clamp(2rem, 3.6vw, 2.95rem);
     font-weight: 800;
     line-height: 1.05;
     letter-spacing: -0.028em;
+    color: var(--text);
     margin-bottom: 1rem;
     text-wrap: balance;
   }
@@ -411,10 +504,10 @@
     line-height: 1.65;
   }
 
-  /* Specimen Section (#scanner) */
+  /* ── Specimen AI Scanner Section (#scanner) ── */
   .specimen-grid {
     display: grid;
-    grid-template-columns: 0.95fr 1.05fr;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     gap: clamp(2rem, 5vw, 4.5rem);
     align-items: start;
   }
@@ -430,62 +523,72 @@
     aspect-ratio: 16 / 10;
     margin-bottom: 1rem;
     background: var(--bg-alt);
+    border: 1px solid var(--border);
   }
   .spec-photo-wrap img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: opacity 180ms var(--ease-out);
+  }
+  .spec-photo-wrap img.is-swapping {
+    opacity: 0.28;
   }
   .spec-dish-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.45rem;
     margin-bottom: 1rem;
   }
   .spec-pill {
+    min-height: 36px;
     font-size: 0.78rem;
     font-weight: 600;
-    padding: 0.34rem 0.72rem;
+    padding: 0.36rem 0.78rem;
     border-radius: var(--radius-pill);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-control);
     background: var(--bg);
     color: var(--text-2);
     cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .spec-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
   }
   .spec-pill.active {
-    background: var(--slate);
-    color: #F4F5F2;
-    border-color: var(--slate);
-  }
-  [data-theme="dark"] .spec-pill.active {
-    background: #F4F0E8;
-    color: #131514;
-    border-color: #F4F0E8;
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
   }
   .spec-tabs {
-    display: flex;
-    gap: 0.4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.3rem;
     background: var(--bg-alt);
+    border: 1px solid var(--border);
     padding: 0.25rem;
     border-radius: var(--radius-sm);
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.2rem;
   }
   .spec-tab {
-    flex: 1;
-    padding: 0.5rem;
-    border: none;
+    min-height: 40px;
+    padding: 0.48rem 0.75rem;
+    border: 1px solid transparent;
     background: transparent;
     border-radius: 6px;
     font-size: 0.84rem;
     font-weight: 700;
     color: var(--text-2);
     cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   }
+  .spec-tab:hover { color: var(--text); }
   .spec-tab.active {
     background: var(--surface);
     color: var(--text);
-    border: 1px solid var(--border);
+    border-color: var(--border-control);
   }
   .spec-panel { display: none; }
   .spec-panel.active { display: block; }
@@ -493,21 +596,44 @@
     display: flex;
     justify-content: space-between;
     align-items: baseline;
+    gap: 0.75rem;
     padding-bottom: 0.85rem;
     border-bottom: 3px solid var(--border-strong);
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.85rem;
   }
-  .spec-dish-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; }
-  .spec-dish-cal { font-size: 1.65rem; font-weight: 700; color: var(--accent); }
+  .spec-dish-name {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .spec-dish-meta {
+    font-size: 0.76rem;
+    color: var(--text-3);
+    margin-top: 0.15rem;
+  }
+  .spec-dish-cal {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
   .spec-row {
     display: flex;
     justify-content: space-between;
-    padding: 0.52rem 0;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.54rem 0;
     border-bottom: 1px solid var(--border);
     font-size: 0.88rem;
   }
   .spec-row:last-child { border-bottom: none; }
   .spec-row.strong { font-weight: 700; }
+  .spec-ing-note {
+    font-size: 0.78rem;
+    color: var(--text-3);
+    margin-top: 0.1rem;
+  }
   .spec-insight {
     margin-top: 1rem;
     padding: 0.85rem 1rem;
@@ -517,6 +643,9 @@
     font-size: 0.84rem;
     color: var(--text-2);
     line-height: 1.55;
+  }
+  [data-theme="dark"] .spec-insight {
+    background: var(--surface-2);
   }
   .scan-points {
     margin-top: 2rem;
@@ -528,28 +657,37 @@
     display: flex;
     gap: 0.95rem;
     align-items: flex-start;
-    padding-top: 1.1rem;
+    padding-top: 1.15rem;
     border-top: 1px solid var(--border);
   }
   .scan-point-icon {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: var(--radius-sm);
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-control);
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--accent);
     flex-shrink: 0;
   }
-  .scan-point h3 { font-size: 0.98rem; font-weight: 700; margin-bottom: 0.25rem; }
-  .scan-point p { font-size: 0.88rem; color: var(--text-2); line-height: 1.55; }
+  .scan-point h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+  }
+  .scan-point p {
+    font-size: 0.88rem;
+    color: var(--text-2);
+    line-height: 1.58;
+  }
 
-  /* Asymmetric Daily Rhythm Section (#features) */
+  /* ── Daily Rhythm Section (#features) ── */
   .rhythm-grid {
     display: grid;
-    grid-template-columns: 1fr 1.15fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     gap: clamp(2rem, 5vw, 4rem);
     margin-top: 2.5rem;
     align-items: start;
@@ -560,38 +698,109 @@
     border-radius: var(--radius-lg);
     padding: 1.5rem;
   }
+  [data-theme="dark"] .hydration-demo {
+    border-color: var(--border-strong);
+  }
   .hd-top {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 0.9rem;
+    gap: 0.4rem 0.75rem;
+    margin-bottom: 0.65rem;
   }
-  .hd-title { font-weight: 700; font-size: 1rem; }
-  .hd-count { font-size: 0.9rem; font-weight: 700; color: var(--blue); }
+  .hd-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--text);
+  }
+  .hd-count {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .hd-note {
+    font-size: 0.84rem;
+    color: var(--text-2);
+    margin-bottom: 0.85rem;
+  }
+  .hd-sizes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.95rem;
+  }
+  #demoGlassSizes .dish-pill {
+    min-height: 36px;
+    padding: 0.36rem 0.8rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-control);
+    background: var(--bg);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  #demoGlassSizes .dish-pill:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  #demoGlassSizes .dish-pill.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
   .hd-glasses {
     display: grid;
-    grid-template-columns: repeat(8, 1fr);
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 0.45rem;
-    margin: 1rem 0;
+    margin: 0.95rem 0 1rem;
   }
   .hd-glass {
     aspect-ratio: 1;
+    min-height: 40px;
     border-radius: var(--radius-sm);
-    border: 1.5px solid var(--border);
+    border: 1.5px solid var(--border-control);
     background: var(--bg);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--text-3);
-    transition: all 0.16s var(--ease-out);
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-snappy);
   }
+  .hd-glass:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .hd-glass:active { transform: scale(0.95); }
   .hd-glass.filled {
     background: var(--blue-soft);
     border-color: var(--blue);
     color: var(--blue);
   }
-  .hd-note { font-size: 0.82rem; color: var(--text-2); }
+  .hd-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--text-3);
+  }
+  .hd-reset-btn {
+    min-height: 36px;
+    padding: 0.25rem 0.5rem;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hd-reset-btn:hover { text-decoration: underline; }
 
   .ledger-list {
     display: flex;
@@ -600,7 +809,7 @@
   }
   .ledger-item {
     display: grid;
-    grid-template-columns: 160px 1fr;
+    grid-template-columns: 180px minmax(0, 1fr);
     gap: 1.25rem;
     padding: 1.25rem 0;
     border-bottom: 1px solid var(--border);
@@ -614,37 +823,51 @@
   .ledger-v {
     font-size: 0.9rem;
     color: var(--text-2);
-    line-height: 1.55;
+    line-height: 1.58;
   }
 
-  /* Simple 3-step horizontal rail (#how) */
+  /* ── How It Works (#how) ── */
   .steps-rail {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.75rem;
     margin-top: 2.5rem;
     border-top: 1.5px solid var(--border-strong);
     padding-top: 1.75rem;
   }
+  .step-num {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 0.45rem;
+  }
   .step-col h3 {
     font-family: var(--font-display);
     font-size: 1.25rem;
     font-weight: 700;
+    color: var(--text);
     margin-bottom: 0.5rem;
   }
   .step-col p {
     font-size: 0.9rem;
     color: var(--text-2);
-    line-height: 1.6;
+    line-height: 1.62;
   }
 
-  /* Closing CTA */
+  /* ── Closing CTA Band ── */
   .close-band {
-    padding: 4.5rem 2.5rem;
+    padding: clamp(3.25rem, 6vw, 4.5rem) clamp(1.25rem, 4vw, 2.5rem);
     background: var(--slate);
-    color: #FFFFFF;
+    color: var(--bg);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
+  }
+  [data-theme="dark"] .close-band {
+    background: var(--bg-alt);
+    color: var(--text);
   }
   .close-inner {
     max-width: 1160px;
@@ -664,10 +887,14 @@
     max-width: 18ch;
   }
   .close-sub {
-    color: #C7C3B9;
-    margin-top: 0.7rem;
-    max-width: 46ch;
-    font-size: 0.95rem;
+    color: rgba(244, 245, 242, 0.78);
+    margin-top: 0.75rem;
+    max-width: 48ch;
+    font-size: 0.96rem;
+    line-height: 1.55;
+  }
+  [data-theme="dark"] .close-sub {
+    color: var(--text-2);
   }
   .close-actions {
     display: flex;
@@ -675,32 +902,53 @@
     gap: 0.85rem;
   }
   .close-ghost {
-    border: 1px solid #59605A;
+    border: 1px solid rgba(244, 245, 242, 0.42);
     color: #F4F5F2;
     background: transparent;
   }
-  .close-ghost:hover { border-color: #F4F5F2; }
+  .close-ghost:hover {
+    border-color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  [data-theme="dark"] .close-ghost {
+    border-color: var(--border-control);
+    color: var(--text);
+  }
+  [data-theme="dark"] .close-ghost:hover {
+    border-color: var(--text);
+    background: var(--surface);
+  }
 
+  /* ── Footer ── */
   .site-footer {
-    padding: 1.75rem clamp(1.25rem, 5vw, 4rem);
+    padding: 1.85rem clamp(1.25rem, 5vw, 4rem);
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: 1rem 1.75rem;
     font-size: 0.82rem;
     color: var(--text-3);
     background: var(--bg);
   }
-  .footer-links { display: flex; gap: 1.5rem; }
-  .footer-links a { color: var(--text-2); text-decoration: none; }
+  .site-footer .brand { font-size: 1.1rem; }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+  .footer-links a {
+    color: var(--text-2);
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
   .footer-links a:hover { color: var(--accent); }
 
-  /* ══ SIGN IN / SIGN UP VIEW ══ */
+  /* ── Sign In / Create Account View ── */
   #signInPage {
-    min-height: 100vh;
+    min-height: 100dvh;
     background: var(--bg);
-    padding: 2rem 1.25rem;
+    padding: clamp(1.25rem, 4vw, 2.5rem) 1.25rem;
   }
   #signInPage.active {
     display: flex;
@@ -709,102 +957,127 @@
   }
   .auth-shell {
     width: 100%;
-    max-width: 440px;
+    max-width: 444px;
+  }
+  .auth-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.35rem;
   }
   .auth-back {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
+    min-height: 44px;
     background: none;
     border: none;
-    color: var(--text-2);
-    font-size: 0.86rem;
-    font-weight: 600;
-    cursor: pointer;
-    margin-bottom: 1.5rem;
-    padding: 0.25rem 0;
-  }
-  .auth-back:hover { color: var(--accent); }
-  .auth-head { margin-bottom: 1.35rem; }
-  .auth-title {
-    font-family: var(--font-display);
-    font-size: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    margin-top: 0.35rem;
-  }
-  .auth-sub { font-size: 0.9rem; color: var(--text-2); margin-top: 0.25rem; }
-  .auth-card {
-    background: var(--surface);
-    border: 1.5px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    padding: 1.75rem;
-  }
-  .auth-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.35rem;
-    background: var(--bg-alt);
-    padding: 0.28rem;
-    border-radius: var(--radius-sm);
-    margin-bottom: 1.4rem;
-  }
-  .auth-tab {
-    padding: 0.58rem;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
     color: var(--text-2);
     font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
+    padding: 0.25rem 0;
+    transition: color var(--dur-fast) var(--ease-out);
   }
+  .auth-back:hover { color: var(--accent); }
+  .auth-head { margin-bottom: 1.35rem; }
+  .auth-head .brand { font-size: 1.45rem; }
+  .auth-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 4vw, 2.05rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    color: var(--text);
+    margin-top: 0.45rem;
+  }
+  .auth-sub {
+    font-size: 0.9rem;
+    color: var(--text-2);
+    margin-top: 0.35rem;
+    line-height: 1.5;
+  }
+  .ob-plan-banner {
+    margin-top: 0.9rem;
+    padding: 0.78rem 0.95rem;
+    border-radius: var(--radius-md);
+    background: var(--green-soft);
+    border: 1px solid var(--green);
+    font-size: 0.84rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .ob-plan-banner[hidden] { display: none; }
+  .auth-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 4vw, 1.75rem);
+  }
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.3rem;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    padding: 0.28rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1.35rem;
+  }
+  .auth-tab {
+    min-height: 40px;
+    padding: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .auth-tab:hover { color: var(--text); }
   .auth-tab.active {
     background: var(--surface);
     color: var(--text);
-    border: 1px solid var(--border);
+    border-color: var(--border-control);
   }
   .auth-panel { display: none; }
   .auth-panel.active { display: block; }
-  .field { margin-bottom: 1rem; }
-  .field-label {
-    display: block;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--text-2);
-    margin-bottom: 0.35rem;
-  }
-  .field-input {
-    width: 100%;
-    padding: 0.76rem 0.95rem;
-    border-radius: var(--radius-sm);
-    border: 1.5px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
-    font-size: 0.94rem;
-    outline: none;
-    transition: border-color 0.16s;
-  }
-  .field-input:focus { border-color: var(--accent); }
+  .auth-card .field { margin-bottom: 1rem; }
   .field-input.err { border-color: var(--red); }
   .pw-wrap { position: relative; }
-  .pw-wrap .field-input { padding-right: 2.8rem; }
+  .pw-wrap .field-input { padding-right: 3rem; }
   .pw-eye {
     position: absolute;
-    right: 0.75rem;
+    right: 0.25rem;
     top: 50%;
     transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
     background: none;
     border: none;
+    border-radius: var(--radius-sm);
     color: var(--text-3);
     cursor: pointer;
-    display: flex;
-    padding: 0.2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color var(--dur-fast) var(--ease-out);
   }
   .pw-eye:hover { color: var(--text); }
+  .pw-eye svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    flex-shrink: 0;
+  }
   .auth-forgot {
-    display: inline-block;
-    margin-top: 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    margin-top: 0.2rem;
     font-size: 0.8rem;
     font-weight: 600;
     text-decoration: none;
@@ -812,13 +1085,14 @@
   .auth-forgot:hover { text-decoration: underline; }
   .auth-err {
     display: none;
-    padding: 0.65rem 0.85rem;
+    padding: 0.7rem 0.9rem;
     border-radius: var(--radius-sm);
     background: var(--red-soft);
     border: 1px solid var(--red);
     color: var(--red);
-    font-size: 0.83rem;
+    font-size: 0.84rem;
     font-weight: 600;
+    line-height: 1.45;
     margin-bottom: 1rem;
   }
   .auth-err.show { display: block; }
@@ -827,16 +1101,23 @@
     border-color: var(--green);
     color: var(--green);
   }
-  .name-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-  .strength-bar {
-    height: 4px;
-    border-radius: 2px;
-    background: var(--bg-alt);
-    margin-top: 0.45rem;
-    overflow: hidden;
+  .name-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
   }
-  .strength-fill { height: 100%; width: 0%; transition: width 0.25s, background-color 0.25s; }
-  .strength-lbl { font-size: 0.75rem; margin-top: 0.25rem; min-height: 1em; }
+  .strength-track {
+    margin-top: 0.45rem;
+    height: 5px;
+  }
+  .strength-lbl {
+    font-size: 0.76rem;
+    font-weight: 600;
+    margin-top: 0.3rem;
+    min-height: 1.1em;
+    color: var(--text-3);
+  }
+  .auth-submit { width: 100%; }
   .auth-divider {
     display: flex;
     align-items: center;
@@ -845,7 +1126,8 @@
     font-size: 0.78rem;
     color: var(--text-3);
   }
-  .auth-divider::before, .auth-divider::after {
+  .auth-divider::before,
+  .auth-divider::after {
     content: "";
     flex: 1;
     height: 1px;
@@ -853,20 +1135,23 @@
   }
   .btn-google {
     width: 100%;
-    padding: 0.78rem 1rem;
+    min-height: 46px;
+    padding: 0.76rem 1rem;
     border-radius: var(--radius-sm);
-    border: 1.5px solid var(--border);
+    border: 1.5px solid var(--border-control);
     background: var(--surface);
     color: var(--text);
     font-weight: 600;
     font-size: 0.9rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     gap: 0.6rem;
-    cursor: pointer;
   }
-  .btn-google:hover { border-color: var(--border-strong); background: var(--bg-alt); }
+  .btn-google:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: var(--bg-alt);
+  }
+  .btn-google.is-loading .google-icon {
+    display: none;
+  }
   .auth-foot-note {
     margin-top: 1rem;
     text-align: center;
@@ -874,44 +1159,79 @@
     color: var(--text-3);
   }
 
+  /* ── Responsive Layout ── */
   @media (max-width: 960px) {
-    .hero-split, .specimen-grid, .rhythm-grid { grid-template-columns: minmax(0, 1fr); }
-    .hero-split { min-height: auto; }
-    .hero-copy { border-right: none; border-bottom: 1px solid var(--border); padding: 1.75rem 1.25rem; gap: 1.4rem; }
-    .hero-slate { padding: 1.75rem 1.25rem; }
-    .section, .close-band { padding: 3rem 1.25rem; }
     .nav-links { display: none; }
+    .nav-menu-btn { display: inline-flex; }
+    .hero-split,
+    .specimen-grid,
+    .rhythm-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero-split { min-height: auto; }
+    .hero-copy {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 1.25rem;
+      gap: 1.6rem;
+    }
+    .hero-slate { padding: 2rem 1.25rem; }
     .steps-rail { grid-template-columns: minmax(0, 1fr); }
+    .dish-switcher .dish-pill,
+    .spec-pill,
+    .spec-tab,
+    #demoGlassSizes .dish-pill,
+    .hd-reset-btn {
+      min-height: 44px;
+    }
+    .pw-eye {
+      width: 44px;
+      height: 44px;
+    }
   }
   @media (max-width: 560px) {
     .site-nav { padding: 0 0.85rem; }
-    .brand { font-size: 1.1rem; gap: 0.4rem; }
-    .nav-actions { gap: 0.4rem; }
-    .nav-actions .btn { padding: 0.44rem 0.65rem; font-size: 0.78rem; }
+    .site-nav .brand { font-size: 1.12rem; gap: 0.4rem; }
+    .nav-actions { gap: 0.35rem; }
+    .nav-actions .btn { padding: 0.44rem 0.68rem; font-size: 0.8rem; }
     #themeLabel { display: none; }
-    .hero-h1 { font-size: 2rem; margin-bottom: 0.85rem; }
-    .hero-lead { font-size: 0.96rem; margin-bottom: 1.35rem; }
+    #navSignInBtn { display: none; }
+    .hero-h1 { font-size: 2.15rem; margin-bottom: 0.9rem; }
+    .hero-lead { font-size: 0.96rem; margin-bottom: 1.4rem; }
     .dish-switcher-lbl { flex-basis: 100%; margin-bottom: 0.1rem; }
-    .ticket-head { flex-wrap: wrap; gap: 0.5rem; }
+    .ticket-head { flex-wrap: wrap; gap: 0.55rem; }
     .ticket-budget { flex-direction: column; align-items: flex-start; }
     .budget-cols { width: 100%; }
-    .hero-rail-foot { grid-template-columns: minmax(0, 1fr); gap: 0.65rem; padding-top: 1rem; }
-    .ledger-item { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
-    .hd-glasses { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .name-grid { grid-template-columns: minmax(0, 1fr); }
+    .hero-rail-foot {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.85rem;
+      padding-top: 1.1rem;
+    }
+    .ledger-item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.3rem;
+    }
+    .hd-glasses {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .name-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-init.js"></script>
-<script src="onboarding.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="firebase-init.js"></script>
+<script defer src="shared.js"></script>
+<script defer src="landing.js"></script>
 </head>
 <body>
+<a class="skip-link" id="skipLink" href="#mainContent">Skip to main content</a>
 
+<!-- ════ LANDING VIEW ════ -->
 <div class="view active" id="landingPage">
   <header class="site-nav">
-    <button class="brand" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <button class="brand" id="brandHomeBtn" type="button" aria-label="NutriTrac home">
       <span class="brand-mark" aria-hidden="true"></span>
       <span>NutriTrac</span>
     </button>
@@ -921,283 +1241,317 @@
       <a class="nav-link" href="#how">How It Works</a>
     </nav>
     <div class="nav-actions">
-      <button class="btn btn-theme" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="Toggle color theme">
+      <button class="btn btn-theme" id="themeToggle" type="button" aria-label="Switch to dark theme">
         <span class="icon" id="themeIcon" style="width:16px;height:16px"></span>
         <span id="themeLabel">Dark</span>
       </button>
-      <a class="btn btn-primary" id="openWorkspaceBtn" href="app.html" style="display:none">Open App</a>
-      <button class="btn btn-outline" id="navSignInBtn" type="button" onclick="goSignIn('login')">Sign In</button>
-      <button class="btn btn-primary" id="navStartBtn" type="button" onclick="startOnboardingFlow()">Start Free</button>
+      <a class="btn btn-primary" id="openWorkspaceBtn" href="app.html" hidden>Open App</a>
+      <button class="btn btn-outline" id="navSignInBtn" type="button">Sign In</button>
+      <button class="btn btn-primary" id="navStartBtn" type="button">Start Free</button>
+      <button class="btn btn-outline btn-icon nav-menu-btn" id="navMenuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileNavMenu">
+        <span class="icon" id="navMenuIcon" style="width:18px;height:18px"></span>
+      </button>
     </div>
   </header>
 
-  <section class="hero-split">
-    <div class="hero-copy">
-      <div class="hero-main">
-        <div class="course-stamp course-snack" style="margin-bottom:1rem">AI Plate Scanner · Custom Plan · Progress Tracker</div>
-        <h1 class="hero-h1">Your body, your pace.<br/><mark>Every plate decoded</mark> in seconds.</h1>
-        <p class="hero-lead">Build your custom calorie, macro, water, and weekly progress blueprint in 30 seconds—then snap any dish to track real progress privately.</p>
-        <div class="hero-cta-row">
-          <button class="btn btn-primary btn-lg" type="button" onclick="startOnboardingFlow()">Build My Plan (Free)</button>
-          <button class="btn btn-outline btn-lg" type="button" onclick="goSignIn('login')">Sign In</button>
-        </div>
-      </div>
-      <div class="hero-rail-foot">
-        <div>
-          <div class="rail-item-title">Photo to nutrition panel</div>
-          <div class="rail-item-desc">Snap home cooking or restaurant dishes for macros, vitamins, and ingredients.</div>
-        </div>
-        <div>
-          <div class="rail-item-title">Calorie &amp; macro budget</div>
-          <div class="rail-item-desc">Live remaining target ring across Protein, Carbs, and Fat.</div>
-        </div>
-        <div>
-          <div class="rail-item-title">Water &amp; daily streaks</div>
-          <div class="rail-item-desc">250ml glass cadence and consecutive-day consistency in one view.</div>
-        </div>
-      </div>
+  <div class="mobile-nav" id="mobileNavMenu" hidden>
+    <nav class="mobile-nav-list" aria-label="Mobile navigation">
+      <a class="mobile-nav-link" href="#scanner"><span>AI Food Scanner</span></a>
+      <a class="mobile-nav-link" href="#features"><span>Daily Ledger</span></a>
+      <a class="mobile-nav-link" href="#how"><span>How It Works</span></a>
+    </nav>
+    <div class="mobile-nav-actions">
+      <a class="btn btn-primary" id="mobileOpenWorkspaceBtn" href="app.html" hidden>Open App</a>
+      <button class="btn btn-outline" id="mobileSignInBtn" type="button">Sign In</button>
+      <button class="btn btn-primary" id="mobileStartBtn" type="button">Start Free</button>
+      <button class="btn btn-theme" id="mobileThemeToggle" type="button">
+        <span class="icon" id="mobileThemeIcon" style="width:16px;height:16px"></span>
+        <span id="mobileThemeLabel">Switch to OLED Dark</span>
+      </button>
     </div>
+  </div>
 
-    <div class="hero-slate">
-      <div class="dish-switcher" role="group" aria-label="Sample plate preview">
-        <span class="dish-switcher-lbl">Sample Plate Preview</span>
-        <button class="dish-pill active" type="button" onclick="selectSample(0, this)">Masala Dosa</button>
-        <button class="dish-pill" type="button" onclick="selectSample(1, this)">Salmon Bowl</button>
-        <button class="dish-pill" type="button" onclick="selectSample(2, this)">Avo Toast</button>
-      </div>
-
-      <div class="expo-ticket" aria-live="polite">
-        <div class="ticket-head">
+  <main id="mainContent" tabindex="-1">
+    <section class="hero-split">
+      <div class="hero-copy">
+        <div class="hero-main">
+          <div class="course-stamp course-snack hero-kicker">AI Plate Scanner · Custom Plan · Multi-Period Stats</div>
+          <h1 class="hero-h1">Your body, your pace.<br/><mark>Every plate decoded</mark> in seconds.</h1>
+          <p class="hero-lead">Build your custom calorie, macro, and 250ml–1L hydration blueprint in 30 seconds—then snap any dish to track daily meals and weekly, monthly, and yearly stats privately.</p>
+          <div class="hero-cta-row">
+            <button class="btn btn-primary btn-lg" id="heroStartBtn" type="button">Build My Plan (Free)</button>
+            <button class="btn btn-outline btn-lg" id="heroSignInBtn" type="button">Sign In</button>
+          </div>
+        </div>
+        <div class="hero-rail-foot">
           <div>
-            <div class="ticket-title">Today's Expo Ticket</div>
-            <div class="ticket-meta" id="heroTicketMeta">TARGET 2,000 KCAL · SAMPLE LOG</div>
+            <div class="rail-item-title">Photo to nutrition panel</div>
+            <div class="rail-item-desc">Snap home cooking or restaurant dishes for macros, vitamins, and ingredients.</div>
           </div>
-          <div class="ticket-status" id="heroTicketStatus">ON TARGET</div>
-        </div>
-
-        <div class="ticket-budget">
-          <div class="mini-ring">
-            <svg viewBox="0 0 72 72">
-              <circle class="mini-ring-track" cx="36" cy="36" r="29"></circle>
-              <circle class="mini-ring-fill" id="heroRingCircle" cx="36" cy="36" r="29" stroke-dasharray="122 182"></circle>
-            </svg>
-            <div class="mini-ring-center">
-              <span class="mini-ring-num num" id="heroRingRemain">660</span>
-              <span class="mini-ring-unit">left</span>
-            </div>
+          <div>
+            <div class="rail-item-title">Calorie &amp; macro budget</div>
+            <div class="rail-item-desc">Live remaining target ring across Protein, Carbs, and Fat.</div>
           </div>
-          <div class="budget-cols">
-            <div><div class="b-col-lbl">Protein</div><div class="b-col-val num" id="heroProt">78g</div></div>
-            <div><div class="b-col-lbl">Carbs</div><div class="b-col-val num" id="heroCarb">148g</div></div>
-            <div><div class="b-col-lbl">Fat</div><div class="b-col-val num" id="heroFat">44g</div></div>
+          <div>
+            <div class="rail-item-title">Hydration &amp; long-range stats</div>
+            <div class="rail-item-desc">250ml–1L containers (up to 20L daily) plus weekly, monthly, and yearly stats.</div>
           </div>
         </div>
-
-        <div class="ticket-rows" id="heroTicketRows"></div>
-
-        <button class="ticket-action" type="button" onclick="startOnboardingFlow()">
-          <span>Build your plan &amp; log real meals</span>
-          <span class="icon" style="width:16px;height:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-        </button>
       </div>
-    </div>
-  </section>
 
-  <!-- SPECIMEN AI SCANNER SECTION -->
-  <section class="section section-alt" id="scanner">
-    <div class="wrap specimen-grid">
-      <div class="specimen-card reveal">
-        <div class="spec-photo-wrap">
-          <img id="specPhoto" src="assets/sample-dosa.jpg" alt="Overhead photograph of Masala Dosa and Sambar"/>
-        </div>
-        <div class="spec-dish-pills" role="group" aria-label="Choose sample scanned dish">
-          <button class="spec-pill active" type="button" onclick="selectSample(0)">Masala Dosa</button>
-          <button class="spec-pill" type="button" onclick="selectSample(1)">Salmon Bowl</button>
-          <button class="spec-pill" type="button" onclick="selectSample(2)">Avo Toast</button>
-        </div>
-        <div class="spec-tabs" role="tablist">
-          <button class="spec-tab active" type="button" onclick="switchSpecTab('nutrition', this)">Nutrition Panel</button>
-          <button class="spec-tab" type="button" onclick="switchSpecTab('ingredients', this)">Ingredients</button>
+      <div class="hero-slate">
+        <div class="dish-switcher" role="group" aria-label="Sample plate preview">
+          <span class="dish-switcher-lbl">Sample Plate Preview</span>
+          <button class="dish-pill active" type="button" data-sample-idx="0" aria-pressed="true">Masala Dosa</button>
+          <button class="dish-pill" type="button" data-sample-idx="1" aria-pressed="false">Salmon Bowl</button>
+          <button class="dish-pill" type="button" data-sample-idx="2" aria-pressed="false">Avo Toast</button>
         </div>
 
-        <div class="spec-panel active" id="specPanelNutrition">
-          <div class="spec-dish-head">
+        <div class="expo-ticket">
+          <div class="ticket-head">
             <div>
-              <div class="spec-dish-name" id="specDishName">Masala Dosa &amp; Sambar</div>
-              <div class="num" style="font-size:0.78rem;color:var(--text-3)" id="specServing">1 dosa + bowl (~340g) · Sample AI output</div>
+              <div class="ticket-title">Today's Expo Ticket</div>
+              <div class="ticket-meta" id="heroTicketMeta" aria-live="polite">TARGET 2,000 KCAL · SAMPLE LOG</div>
             </div>
-            <div class="spec-dish-cal num" id="specCalories">420 kcal</div>
+            <div class="ticket-status" id="heroTicketStatus" aria-live="polite">ON TARGET</div>
           </div>
-          <div id="specRows"></div>
-          <div class="spec-insight" id="specInsight"></div>
-        </div>
 
-        <div class="spec-panel" id="specPanelIngredients">
-          <div class="spec-dish-head">
-            <div>
-              <div class="spec-dish-name" id="specIngName">Masala Dosa &amp; Sambar</div>
-              <div style="font-size:0.8rem;color:var(--text-3)">Estimated portions &amp; nutrition notes</div>
+          <div class="ticket-budget">
+            <div class="mini-ring" aria-hidden="true">
+              <svg viewBox="0 0 72 72">
+                <circle class="mini-ring-track" cx="36" cy="36" r="29"></circle>
+                <circle class="mini-ring-fill" id="heroRingCircle" cx="36" cy="36" r="29" stroke-dasharray="94 182"></circle>
+              </svg>
+              <div class="mini-ring-center">
+                <span class="mini-ring-num num" id="heroRingRemain">970</span>
+                <span class="mini-ring-unit">left</span>
+              </div>
+            </div>
+            <div class="budget-cols">
+              <div><div class="b-col-lbl">Protein</div><div class="b-col-val num" id="heroProt">58g</div></div>
+              <div><div class="b-col-lbl">Carbs</div><div class="b-col-val num" id="heroCarb">126g</div></div>
+              <div><div class="b-col-lbl">Fat</div><div class="b-col-val num" id="heroFat">30g</div></div>
             </div>
           </div>
-          <div id="specIngRows"></div>
-        </div>
-      </div>
 
-      <div>
-        <h2 class="sec-h2">Point a camera at dinner. Keep the full breakdown.</h2>
-        <p class="sec-lead">Skip hunting through twenty nearly identical database entries. Snap a photo or upload an image, optionally add a quick dish hint, and NutriTrac estimates calories, macros, micronutrients, and ingredients ready to save to your day.</p>
+          <div class="ticket-rows" id="heroTicketRows"></div>
 
-        <div class="scan-points">
-          <div class="scan-point">
-            <div class="scan-point-icon">
-              <span class="icon" style="width:18px;height:18px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
-            </div>
-            <div>
-              <h3>Live camera or photo upload</h3>
-              <p>Capture directly on mobile or pick a photo from your library, with non-food detection so accidental shots never clutter your log.</p>
-            </div>
-          </div>
-          <div class="scan-point">
-            <div class="scan-point-icon">
-              <span class="icon" style="width:18px;height:18px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
-            </div>
-            <div>
-              <h3>One-tap meal slot logging</h3>
-              <p>Review the estimated breakdown, choose Breakfast, Lunch, Dinner, or Snack, and commit it straight into today's calorie ring.</p>
-            </div>
-          </div>
-          <div class="scan-point">
-            <div class="scan-point-icon">
-              <span class="icon" style="width:18px;height:18px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
-            </div>
-            <div>
-              <h3>Honest approximate guidance</h3>
-              <p>AI nutrition estimates are informational approximations—useful for everyday awareness, never a substitute for clinical dietary advice.</p>
-            </div>
-          </div>
+          <button class="ticket-action" id="ticketActionBtn" type="button">
+            <span>Build your plan &amp; log real meals</span>
+            <span class="icon" id="ticketActionIcon" style="width:16px;height:16px"></span>
+          </button>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- DAILY RHYTHM SECTION -->
-  <section class="section" id="features">
-    <div class="wrap">
-      <h2 class="sec-h2">Everything your day actually needs. Nothing inflated.</h2>
-      <p class="sec-lead">Designed for morning-to-night use across desktop and phone, with crisp contrast in both light stone paper and dark kitchen slate.</p>
+    <!-- SPECIMEN AI SCANNER SECTION -->
+    <section class="section section-alt below-fold" id="scanner">
+      <div class="wrap specimen-grid">
+        <div class="specimen-card reveal">
+          <div class="spec-photo-wrap">
+            <picture>
+              <source id="specPhotoWebp" type="image/webp" srcset="assets/sample-dosa.webp"/>
+              <img id="specPhoto" src="assets/sample-dosa.jpg" width="800" height="500" loading="lazy" decoding="async" alt="Overhead photograph of Masala Dosa &amp; Sambar"/>
+            </picture>
+          </div>
+          <div class="spec-dish-pills" role="group" aria-label="Choose sample scanned dish">
+            <button class="spec-pill active" type="button" data-sample-idx="0" aria-pressed="true">Masala Dosa</button>
+            <button class="spec-pill" type="button" data-sample-idx="1" aria-pressed="false">Salmon Bowl</button>
+            <button class="spec-pill" type="button" data-sample-idx="2" aria-pressed="false">Avo Toast</button>
+          </div>
+          <div class="spec-tabs" id="specTabs" role="tablist" aria-label="Scan output view">
+            <button class="spec-tab active" id="specTabNutrition" type="button" role="tab" aria-selected="true" aria-controls="specPanelNutrition" tabindex="0" data-spec-tab="nutrition">Nutrition Panel</button>
+            <button class="spec-tab" id="specTabIngredients" type="button" role="tab" aria-selected="false" aria-controls="specPanelIngredients" tabindex="-1" data-spec-tab="ingredients">Ingredients</button>
+          </div>
 
-      <div class="rhythm-grid">
-        <div class="hydration-demo reveal">
-          <div class="hd-top">
-            <span class="hd-title">Hydration Cadence (Interactive Preview)</span>
-            <span class="hd-count" id="demoWaterCount"><span class="num">5 / 8</span> (<span class="num">1.25L</span>)</span>
+          <div class="spec-panel active" id="specPanelNutrition" role="tabpanel" aria-labelledby="specTabNutrition">
+            <div class="spec-dish-head">
+              <div>
+                <div class="spec-dish-name" id="specDishName">Masala Dosa &amp; Sambar</div>
+                <div class="num spec-dish-meta" id="specServing">1 dosa + sambar (~340g) · Sample AI scan</div>
+              </div>
+              <div class="spec-dish-cal num" id="specCalories">420 kcal</div>
+            </div>
+            <div id="specRows"></div>
+            <div class="spec-insight" id="specInsight"></div>
           </div>
-          <p class="hd-note">Choose your glass or bottle size (250ml to 1L) and tap to log servings.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.85rem" id="demoGlassSizes" role="group" aria-label="Preview container capacity">
-            <button class="dish-pill active" type="button" onclick="setDemoGlassMl(250, this)">250ml</button>
-            <button class="dish-pill" type="button" onclick="setDemoGlassMl(500, this)">500ml</button>
-            <button class="dish-pill" type="button" onclick="setDemoGlassMl(750, this)">750ml</button>
-            <button class="dish-pill" type="button" onclick="setDemoGlassMl(1000, this)">1L</button>
-          </div>
-          <div class="hd-glasses" id="demoGlasses"></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--text-3)">
-            <span id="demoGlassPerServing">250ml per serving · synced daily</span>
-            <button type="button" onclick="renderDemoWater(0)" style="background:none;border:none;color:var(--accent);font-weight:700;cursor:pointer">Reset preview</button>
+
+          <div class="spec-panel" id="specPanelIngredients" role="tabpanel" aria-labelledby="specTabIngredients" hidden>
+            <div class="spec-dish-head">
+              <div>
+                <div class="spec-dish-name" id="specIngName">Masala Dosa &amp; Sambar</div>
+                <div class="spec-dish-meta">Estimated portions &amp; nutrition notes</div>
+              </div>
+            </div>
+            <div id="specIngRows"></div>
           </div>
         </div>
 
-        <div class="ledger-list">
-          <div class="ledger-item">
-            <div class="ledger-k">Calorie &amp; Macro Targets</div>
-            <div class="ledger-v">Set daily kcal, protein, carb, and fat targets in Profile. Today's ring shifts color cleanly as you approach or exceed budget.</div>
-          </div>
-          <div class="ledger-item">
-            <div class="ledger-k">Day-by-Day History</div>
-            <div class="ledger-v">Every logged meal and scan stays organized in local calendar days with per-day calorie totals and instant removal.</div>
-          </div>
-          <div class="ledger-item">
-            <div class="ledger-k">7-Day Trends &amp; Streaks</div>
-            <div class="ledger-v">See weekly average intake, goal reference markers, daily macro splits, and active logging streaks without noisy dashboards.</div>
-          </div>
-          <div class="ledger-item">
-            <div class="ledger-k">BMI &amp; Profile Goals</div>
-            <div class="ledger-v">Built-in BMI reference check and adjustable water goals synced directly to your Firebase account.</div>
+        <div>
+          <h2 class="sec-h2">Point a camera at dinner. Keep the full breakdown.</h2>
+          <p class="sec-lead">Skip hunting through twenty nearly identical database entries. Snap a photo or upload an image, optionally add a quick dish hint, and NutriTrac estimates calories, macros, micronutrients, and ingredients ready to save to your day.</p>
+
+          <div class="scan-points">
+            <div class="scan-point">
+              <div class="scan-point-icon">
+                <span class="icon" id="iconScanCamera" style="width:18px;height:18px"></span>
+              </div>
+              <div>
+                <h3>Live camera or photo upload</h3>
+                <p>Capture directly on mobile or pick a photo from your library, with non-food detection so accidental shots never clutter your log.</p>
+              </div>
+            </div>
+            <div class="scan-point">
+              <div class="scan-point-icon">
+                <span class="icon" id="iconScanCheck" style="width:18px;height:18px"></span>
+              </div>
+              <div>
+                <h3>One-tap meal slot logging</h3>
+                <p>Review the estimated breakdown, choose Breakfast, Lunch, Dinner, or Snack, and commit it straight into today's calorie ring.</p>
+              </div>
+            </div>
+            <div class="scan-point">
+              <div class="scan-point-icon">
+                <span class="icon" id="iconScanInfo" style="width:18px;height:18px"></span>
+              </div>
+              <div>
+                <h3>Honest approximate guidance</h3>
+                <p>AI nutrition estimates are informational approximations—useful for everyday awareness, never a substitute for clinical dietary advice.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- HOW IT WORKS -->
-  <section class="section section-alt" id="how">
-    <div class="wrap">
-      <h2 class="sec-h2">Three quiet steps from sign-in to steady habits.</h2>
-      <div class="steps-rail reveal">
-        <div class="step-col">
-          <h3>Personalize in 30 seconds</h3>
-          <p>Scroll to pick your height, weight, age, veg/non-veg routine, hydration, and weekly or monthly goal pace.</p>
-        </div>
-        <div class="step-col">
-          <h3>Snap or log meals</h3>
-          <p>Add food manually in a quick sheet or photograph your plate for instant AI nutrition and ingredient estimates.</p>
-        </div>
-        <div class="step-col">
-          <h3>Watch your weekly pace</h3>
-          <p>Track daily calorie rings, hydration glasses, streaks, and real weigh-ins inside your private Progress Tracker.</p>
+    <!-- DAILY RHYTHM SECTION -->
+    <section class="section below-fold" id="features">
+      <div class="wrap">
+        <h2 class="sec-h2">Everything your day actually needs. Nothing inflated.</h2>
+        <p class="sec-lead">Designed for morning-to-night use across desktop and phone, with crisp contrast in both Stone Paper and OLED Dark themes.</p>
+
+        <div class="rhythm-grid">
+          <div class="hydration-demo reveal">
+            <div class="hd-top">
+              <span class="hd-title">Hydration Cadence (Interactive Preview)</span>
+              <span class="hd-count" id="demoWaterCount" aria-live="polite"><span class="num">5 / 8</span> (<span class="num">1.25L</span>)</span>
+            </div>
+            <p class="hd-note">Pick 250ml–1L containers (supports goals up to 20L daily) and tap to log servings.</p>
+            <div class="hd-sizes" id="demoGlassSizes" role="group" aria-label="Preview container capacity">
+              <button class="dish-pill active" type="button" data-glass-ml="250" aria-pressed="true">250ml</button>
+              <button class="dish-pill" type="button" data-glass-ml="500" aria-pressed="false">500ml</button>
+              <button class="dish-pill" type="button" data-glass-ml="750" aria-pressed="false">750ml</button>
+              <button class="dish-pill" type="button" data-glass-ml="1000" aria-pressed="false">1L</button>
+            </div>
+            <div class="hd-glasses" id="demoGlasses" role="group" aria-label="Interactive hydration servings"></div>
+            <div class="hd-foot">
+              <span id="demoGlassPerServing">250ml per serving · goals up to 20L daily</span>
+              <button class="hd-reset-btn" id="demoWaterResetBtn" type="button">Reset preview</button>
+            </div>
+          </div>
+
+          <div class="ledger-list">
+            <div class="ledger-item">
+              <div class="ledger-k">Calorie &amp; Macro Targets</div>
+              <div class="ledger-v">Set daily kcal, protein, carb, and fat targets in Profile. Today's ring shifts color cleanly as you approach or exceed budget.</div>
+            </div>
+            <div class="ledger-item">
+              <div class="ledger-k">Day-by-Day History</div>
+              <div class="ledger-v">Every logged meal and scan stays organized in local calendar days with per-day calorie totals and instant removal.</div>
+            </div>
+            <div class="ledger-item">
+              <div class="ledger-k">Weekly, Monthly &amp; Yearly Stats</div>
+              <div class="ledger-v">Explore weekly, monthly, and yearly averages, goal reference markers, macro splits, hydration totals, and active logging streaks.</div>
+            </div>
+            <div class="ledger-item">
+              <div class="ledger-k">Stone Paper &amp; OLED Dark</div>
+              <div class="ledger-v">Switch cleanly between bright Stone Paper and true <code>#000000</code> OLED Dark, synced with your BMI reference check and 250ml–1L water goals.</div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- CLOSING BAND -->
-  <section class="close-band reveal">
-    <div class="close-inner">
-      <div>
-        <h2 class="close-h2">Ready to calibrate your plan &amp; open your ledger?</h2>
-        <p class="close-sub">Free private account, Firebase-synced weekly progress tracker, and instant AI food photo analysis.</p>
+    <!-- HOW IT WORKS -->
+    <section class="section section-alt below-fold" id="how">
+      <div class="wrap">
+        <h2 class="sec-h2">Three quiet steps from sign-in to steady habits.</h2>
+        <div class="steps-rail reveal">
+          <div class="step-col">
+            <span class="step-num">STEP 01</span>
+            <h3>Personalize in 30 seconds</h3>
+            <p>Scroll to pick your height, weight, age, veg/non-veg routine, 250ml–1L containers (up to 20L daily), and weekly or monthly goal pace.</p>
+          </div>
+          <div class="step-col">
+            <span class="step-num">STEP 02</span>
+            <h3>Snap or log meals</h3>
+            <p>Add food manually in a quick sheet or photograph your plate for instant AI nutrition and ingredient estimates.</p>
+          </div>
+          <div class="step-col">
+            <span class="step-num">STEP 03</span>
+            <h3>Review Weekly, Monthly &amp; Yearly Stats</h3>
+            <p>Track daily calorie rings, hydration volume, streaks, and real weigh-ins privately inside your Firebase-synced ledger.</p>
+          </div>
+        </div>
       </div>
-      <div class="close-actions">
-        <button class="btn btn-primary btn-lg" type="button" onclick="startOnboardingFlow()">Build My Plan Free</button>
-        <button class="btn btn-lg close-ghost" type="button" onclick="goSignIn('login')">Sign In</button>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <footer class="site-footer">
-    <div class="brand" style="font-size:1.1rem"><span class="brand-mark" aria-hidden="true"></span><span>NutriTrac</span></div>
-    <div class="footer-links">
+    <!-- CLOSING BAND -->
+    <section class="close-band below-fold reveal">
+      <div class="close-inner">
+        <div>
+          <h2 class="close-h2">Ready to calibrate your plan &amp; open your ledger?</h2>
+          <p class="close-sub">Free private account with Firebase-synced Weekly, Monthly &amp; Yearly Stats, Stone Paper &amp; OLED Dark themes, and AI food photo analysis.</p>
+        </div>
+        <div class="close-actions">
+          <button class="btn btn-primary btn-lg" id="closeStartBtn" type="button">Build My Plan Free</button>
+          <button class="btn btn-lg close-ghost" id="closeSignInBtn" type="button">Sign In</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer below-fold">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>NutriTrac</span></div>
+    <nav class="footer-links" aria-label="Footer">
       <a href="#scanner">AI Food Scanner</a>
       <a href="#features">Daily Ledger</a>
       <a href="#how">How It Works</a>
-    </div>
+    </nav>
     <div>© 2026 NutriTrac · Informational nutrition estimates only.</div>
   </footer>
 </div>
 
 <!-- ════ SIGN IN / CREATE ACCOUNT VIEW ════ -->
-<div class="view" id="signInPage">
-  <div class="auth-shell">
-    <button class="auth-back" type="button" onclick="goLanding()">
-      <span class="icon" style="width:16px;height:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></span>
-      Back to NutriTrac
-    </button>
+<div class="view" id="signInPage" hidden>
+  <main class="auth-shell" id="authMain" tabindex="-1">
+    <div class="auth-topbar">
+      <button class="auth-back" id="authBackBtn" type="button">
+        <span class="icon" id="authBackIcon" style="width:16px;height:16px"></span>
+        <span>Back to NutriTrac</span>
+      </button>
+      <button class="btn btn-theme" id="authThemeToggle" type="button" aria-label="Switch to dark theme">
+        <span class="icon" id="authThemeIcon" style="width:16px;height:16px"></span>
+        <span id="authThemeLabel">Dark</span>
+      </button>
+    </div>
 
     <div class="auth-head">
-      <div class="brand" style="font-size:1.5rem"><span class="brand-mark" aria-hidden="true"></span><span>NutriTrac</span></div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>NutriTrac</span></div>
       <h1 class="auth-title" id="authHeading">Sign in to your ledger</h1>
-      <p class="auth-sub">Sync meals, AI food scans, and daily targets across devices.</p>
-      <div id="obPlanReadyBanner" style="display:none;margin-top:0.85rem;padding:0.75rem 0.95rem;border-radius:var(--radius-md);background:var(--green-soft);border:1px solid rgba(30,107,64,0.3);font-size:0.84rem;color:var(--text)"></div>
+      <p class="auth-sub">Sync meals, AI food scans, hydration, and weekly, monthly &amp; yearly stats across devices.</p>
+      <div class="ob-plan-banner" id="obPlanReadyBanner" role="status" aria-live="polite" hidden></div>
     </div>
 
     <div class="auth-card">
-      <div class="auth-tabs" role="tablist">
-        <button class="auth-tab active" id="siTabLogin" type="button" onclick="siSwitch('login')">Sign In</button>
-        <button class="auth-tab" id="siTabSignup" type="button" onclick="siSwitch('signup')">Create Account</button>
+      <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Account access">
+        <button class="auth-tab active" id="siTabLogin" type="button" role="tab" aria-selected="true" aria-controls="siPanelLogin" tabindex="0" data-auth-tab="login">Sign In</button>
+        <button class="auth-tab" id="siTabSignup" type="button" role="tab" aria-selected="false" aria-controls="siPanelSignup" tabindex="-1" data-auth-tab="signup">Create Account</button>
       </div>
 
       <!-- LOGIN -->
-      <form class="auth-panel active" id="siPanelLogin" onsubmit="event.preventDefault(); siDoLogin();">
-        <div class="auth-err" id="siLoginErr" role="alert"></div>
+      <form class="auth-panel active" id="siPanelLogin" role="tabpanel" aria-labelledby="siTabLogin" novalidate>
+        <div class="auth-err" id="siLoginErr" role="alert" aria-live="polite"></div>
         <div class="field">
           <label class="field-label" for="siLoginEmail">Email</label>
           <input class="field-input" id="siLoginEmail" type="email" placeholder="you@example.com" autocomplete="email" required/>
@@ -1206,22 +1560,22 @@
           <label class="field-label" for="siLoginPass">Password</label>
           <div class="pw-wrap">
             <input class="field-input" id="siLoginPass" type="password" placeholder="Your password" autocomplete="current-password" required/>
-            <button class="pw-eye" type="button" onclick="siToggleEye('siLoginPass', this)" aria-label="Show password"></button>
+            <button class="pw-eye" type="button" data-eye-target="siLoginPass" aria-label="Show password" aria-pressed="false"></button>
           </div>
-          <a href="#reset" class="auth-forgot" onclick="siForgot(event)">Forgot password?</a>
+          <a href="#reset" class="auth-forgot" id="siForgotLink">Forgot password?</a>
         </div>
-        <button class="btn btn-primary btn-lg" id="siLoginBtn" type="submit" style="width:100%">Sign In to NutriTrac</button>
+        <button class="btn btn-primary btn-lg auth-submit" id="siLoginBtn" type="submit">Sign In to NutriTrac</button>
         <div class="auth-divider">or</div>
-        <button class="btn-google" type="button" onclick="siGoogleAuth()">
-          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-          Continue with Google
+        <button class="btn btn-google" type="button" data-google-btn>
+          <svg class="google-icon" width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span data-btn-label>Continue with Google</span>
         </button>
         <p class="auth-foot-note">Account data syncs securely with Firebase Auth &amp; Firestore.</p>
       </form>
 
       <!-- SIGNUP -->
-      <form class="auth-panel" id="siPanelSignup" onsubmit="event.preventDefault(); siDoSignup();">
-        <div class="auth-err" id="siSignupErr" role="alert"></div>
+      <form class="auth-panel" id="siPanelSignup" role="tabpanel" aria-labelledby="siTabSignup" hidden novalidate>
+        <div class="auth-err" id="siSignupErr" role="alert" aria-live="polite"></div>
         <div class="name-grid">
           <div class="field">
             <label class="field-label" for="siFirst">First Name</label>
@@ -1239,570 +1593,30 @@
         <div class="field">
           <label class="field-label" for="siSignupPass">Password</label>
           <div class="pw-wrap">
-            <input class="field-input" id="siSignupPass" type="password" placeholder="Min. 8 characters" autocomplete="new-password" oninput="siCheckStr(this.value)" required/>
-            <button class="pw-eye" type="button" onclick="siToggleEye('siSignupPass', this)" aria-label="Show password"></button>
+            <input class="field-input" id="siSignupPass" type="password" placeholder="Min. 8 characters" autocomplete="new-password" required/>
+            <button class="pw-eye" type="button" data-eye-target="siSignupPass" aria-label="Show password" aria-pressed="false"></button>
           </div>
-          <div class="strength-bar"><div class="strength-fill" id="sBar2"></div></div>
-          <div class="strength-lbl" id="sLbl2"></div>
+          <div class="progress-track strength-track" aria-hidden="true">
+            <div class="progress-fill" id="sBar2" style="--progress:0"></div>
+          </div>
+          <div class="strength-lbl" id="sLbl2" aria-live="polite"></div>
         </div>
         <div class="field">
           <label class="field-label" for="siConfirm">Confirm Password</label>
           <div class="pw-wrap">
             <input class="field-input" id="siConfirm" type="password" placeholder="Repeat password" autocomplete="new-password" required/>
-            <button class="pw-eye" type="button" onclick="siToggleEye('siConfirm', this)" aria-label="Show password"></button>
+            <button class="pw-eye" type="button" data-eye-target="siConfirm" aria-label="Show password" aria-pressed="false"></button>
           </div>
         </div>
-        <button class="btn btn-primary btn-lg" id="siSignupBtn" type="submit" style="width:100%">Create My Account</button>
+        <button class="btn btn-primary btn-lg auth-submit" id="siSignupBtn" type="submit">Create My Account</button>
         <div class="auth-divider">or</div>
-        <button class="btn-google" type="button" onclick="siGoogleAuth()">
-          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-          Continue with Google
+        <button class="btn btn-google" type="button" data-google-btn>
+          <svg class="google-icon" width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span data-btn-label>Continue with Google</span>
         </button>
       </form>
     </div>
-  </div>
+  </main>
 </div>
-
-<script>
-const EYE_OPEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
-const EYE_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
-const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
-const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-const DROP_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>';
-
-// Theme
-let currentTheme = window.ntGetTheme();
-function applyTheme(t) {
-  currentTheme = t;
-  document.documentElement.setAttribute("data-theme", t);
-  const iconEl = document.getElementById("themeIcon");
-  const lblEl = document.getElementById("themeLabel");
-  if (iconEl) iconEl.innerHTML = t === "dark" ? SUN_SVG : MOON_SVG;
-  if (lblEl) lblEl.textContent = t === "dark" ? "Light" : "Dark";
-  window.ntSaveTheme(t);
-}
-function toggleTheme() {
-  applyTheme(currentTheme === "dark" ? "light" : "dark");
-}
-applyTheme(currentTheme);
-
-// Initialize eye button icons
-document.querySelectorAll(".pw-eye").forEach((b) => { b.innerHTML = EYE_OPEN; });
-
-// Sample interactive dishes for hero Expo Ticket & Specimen
-const SAMPLES = [
-  {
-    name: "Masala Dosa & Sambar",
-    photo: "assets/sample-dosa.jpg",
-    serving: "1 dosa + sambar (~340g) · Sample AI scan",
-    course: "BREAKFAST",
-    courseClass: "course-breakfast",
-    kcal: 420,
-    prot: 12,
-    carb: 68,
-    fat: 11,
-    fiber: "7g",
-    sugar: "5g",
-    sodium: "580mg",
-    iron: "2.6mg",
-    calcium: "75mg",
-    insight: "Fermented rice-lentil batter paired with lentil sambar delivers slow-digesting carbs and plant protein; watch coconut chutney portions for fat.",
-    ingredients: [
-      { name: "Crispy rice-urad dosa crepe", amount: "170g", note: "Fermented carbs & light protein" },
-      { name: "Spiced potato masala filling", amount: "80g", note: "Potassium & complex starch" },
-      { name: "Toor dal vegetable sambar", amount: "90g", note: "Fiber, folate & plant protein" }
-    ],
-    extraRows: [
-      { course: "LUNCH", courseClass: "course-lunch", name: "Herb Chicken & Lentil Plate", prot: 46, carb: 58, fat: 19, kcal: 610 }
-    ],
-    dayTotal: { kcal: 1030, prot: 58, carb: 126, fat: 30, goal: 2000 }
-  },
-  {
-    name: "Grilled Salmon Rice Bowl",
-    photo: "assets/sample-salmon.jpg",
-    serving: "1 bowl (~390g) · Sample AI scan",
-    course: "LUNCH",
-    courseClass: "course-lunch",
-    kcal: 540,
-    prot: 42,
-    carb: 44,
-    fat: 21,
-    fiber: "6g",
-    sugar: "4g",
-    sodium: "510mg",
-    iron: "2.4mg",
-    calcium: "90mg",
-    insight: "High protein density with omega-3 rich fats and steamed greens, leaving comfortable calorie headroom for dinner.",
-    ingredients: [
-      { name: "Wild Atlantic grilled salmon", amount: "160g", note: "Complete protein & omega-3" },
-      { name: "Steamed jasmine rice", amount: "130g", note: "Primary energy source" },
-      { name: "Edamame & cucumber slaw", amount: "100g", note: "Plant fiber & vitamin C" }
-    ],
-    extraRows: [
-      { course: "BREAKFAST", courseClass: "course-breakfast", name: "Greek Yogurt & Berries", prot: 24, carb: 28, fat: 10, kcal: 310 },
-      { course: "DINNER", courseClass: "course-dinner", name: "Roasted Chickpea & Greens", prot: 18, carb: 56, fat: 18, kcal: 480 }
-    ],
-    dayTotal: { kcal: 1330, prot: 84, carb: 128, fat: 49, goal: 2000 }
-  },
-  {
-    name: "Avocado Toast & Poached Eggs",
-    photo: "assets/sample-avotoast.jpg",
-    serving: "2 slices (~280g) · Sample AI scan",
-    course: "BREAKFAST",
-    courseClass: "course-breakfast",
-    kcal: 460,
-    prot: 19,
-    carb: 34,
-    fat: 28,
-    fiber: "8g",
-    sugar: "3g",
-    sodium: "430mg",
-    iron: "2.9mg",
-    calcium: "82mg",
-    insight: "Satiating monounsaturated fats and fiber slow glucose rise; pair with water or fruit to round out micronutrients.",
-    ingredients: [
-      { name: "Country sourdough toast", amount: "90g", note: "Whole-grain carbohydrate base" },
-      { name: "Smashed Hass avocado", amount: "85g", note: "Fiber & monounsaturated fat" },
-      { name: "Two poached eggs", amount: "105g", note: "Bioavailable protein & choline" }
-    ],
-    extraRows: [
-      { course: "LUNCH", courseClass: "course-lunch", name: "Herb Chicken & Lentil Plate", prot: 46, carb: 58, fat: 19, kcal: 610 },
-      { course: "DINNER", courseClass: "course-dinner", name: "Paneer & Millet Flatbread", prot: 32, carb: 64, fat: 30, kcal: 680 },
-      { course: "SNACK", courseClass: "course-snack", name: "Spiced Almond & Date Shake", prot: 12, carb: 42, fat: 14, kcal: 340 }
-    ],
-    dayTotal: { kcal: 2090, prot: 109, carb: 198, fat: 91, goal: 2000 }
-  }
-];
-
-function selectSample(idx) {
-  document.querySelectorAll(".dish-pill").forEach((p, i) => p.classList.toggle("active", i === idx));
-  document.querySelectorAll(".spec-pill").forEach((p, i) => p.classList.toggle("active", i === idx));
-  const s = SAMPLES[idx];
-  const d = s.dayTotal;
-  const remain = Math.max(0, d.goal - d.kcal);
-  const ratio = Math.min(d.kcal / d.goal, 1);
-  const circ = 2 * Math.PI * 29;
-
-  const ring = document.getElementById("heroRingCircle");
-  ring.setAttribute("stroke-dasharray", `${(ratio * circ).toFixed(1)} ${circ.toFixed(1)}`);
-  const statusEl = document.getElementById("heroTicketStatus");
-  if (d.kcal > d.goal) {
-    ring.style.stroke = "#B92D27";
-    statusEl.textContent = `+${d.kcal - d.goal} OVER`;
-    statusEl.style.color = "#B92D27";
-  } else if (ratio >= 0.85) {
-    ring.style.stroke = "#8F5205";
-    statusEl.textContent = "NEAR TARGET";
-    statusEl.style.color = "#8F5205";
-  } else {
-    ring.style.stroke = "#1E6B40";
-    statusEl.textContent = "ON TARGET";
-    statusEl.style.color = "#1E6B40";
-  }
-
-  document.getElementById("heroRingRemain").textContent = d.kcal > d.goal ? "0" : remain;
-  document.getElementById("heroTicketMeta").textContent = `TARGET ${d.goal.toLocaleString()} KCAL · ${d.kcal.toLocaleString()} LOGGED`;
-  document.getElementById("heroProt").textContent = d.prot + "g";
-  document.getElementById("heroCarb").textContent = d.carb + "g";
-  document.getElementById("heroFat").textContent = d.fat + "g";
-
-  const extraHtml = s.extraRows.slice(0, 2).map((r) => `
-    <div class="ticket-row">
-      <div>
-        <span class="course-stamp ${r.courseClass}">${r.course}</span>
-        <div class="ticket-dish">${r.name}</div>
-        <div class="ticket-sub">${r.prot}g P · ${r.carb}g C · ${r.fat}g F</div>
-      </div>
-      <div class="ticket-kcal num">${r.kcal} kcal</div>
-    </div>`).join("");
-
-  const extraCountNote = s.extraRows.length > 2
-    ? `<div style="font-size:0.75rem;color:var(--text-3);padding-top:0.5rem">+ 1 more meal logged (${s.extraRows[2].name}, ${s.extraRows[2].kcal} kcal)</div>`
-    : "";
-
-  document.getElementById("heroTicketRows").innerHTML = `
-    <div class="ticket-row is-active">
-      <div>
-        <span class="course-stamp ${s.courseClass}">${s.course} · AI SCAN</span>
-        <div class="ticket-dish">${s.name}</div>
-        <div class="ticket-sub">${s.prot}g P · ${s.carb}g C · ${s.fat}g F</div>
-      </div>
-      <div class="ticket-kcal num">${s.kcal} kcal</div>
-    </div>
-    ${extraHtml}
-    ${extraCountNote}
-  `;
-
-  // Sync specimen below
-  const specPhoto = document.getElementById("specPhoto");
-  if (specPhoto) {
-    specPhoto.src = s.photo;
-    specPhoto.alt = "Overhead photograph of " + s.name;
-  }
-  document.getElementById("specDishName").textContent = s.name;
-  document.getElementById("specIngName").textContent = s.name;
-  document.getElementById("specServing").textContent = s.serving;
-  document.getElementById("specCalories").textContent = s.kcal + " kcal";
-  document.getElementById("specRows").innerHTML = `
-    <div class="spec-row strong"><span>Protein</span><span class="num">${s.prot}g</span></div>
-    <div class="spec-row strong"><span>Total Carbohydrate</span><span class="num">${s.carb}g</span></div>
-    <div class="spec-row"><span>Dietary Fiber</span><span class="num">${s.fiber}</span></div>
-    <div class="spec-row"><span>Total Sugars</span><span class="num">${s.sugar}</span></div>
-    <div class="spec-row strong"><span>Total Fat</span><span class="num">${s.fat}g</span></div>
-    <div class="spec-row"><span>Sodium</span><span class="num">${s.sodium}</span></div>
-    <div class="spec-row"><span>Iron · Calcium</span><span class="num">${s.iron} · ${s.calcium}</span></div>
-  `;
-  document.getElementById("specInsight").innerHTML = `<strong>AI Note:</strong> ${s.insight}`;
-  document.getElementById("specIngRows").innerHTML = s.ingredients.map((ing) => `
-    <div class="spec-row">
-      <div><strong>${ing.name}</strong><div style="font-size:0.78rem;color:var(--text-3)">${ing.note}</div></div>
-      <span class="num">${ing.amount}</span>
-    </div>
-  `).join("");
-}
-
-function switchSpecTab(tab, btn) {
-  document.querySelectorAll(".spec-tab").forEach((t) => t.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  document.getElementById("specPanelNutrition").classList.toggle("active", tab === "nutrition");
-  document.getElementById("specPanelIngredients").classList.toggle("active", tab === "ingredients");
-}
-
-// Interactive Water Preview
-let demoWater = 5;
-let demoGlassMl = 250;
-function setDemoGlassMl(ml, btn) {
-  const prevMl = demoGlassMl;
-  demoGlassMl = ml;
-  document.querySelectorAll("#demoGlassSizes .dish-pill").forEach((b) => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  const total = Math.max(2, Math.round(2000 / demoGlassMl));
-  const nextCount = Math.min(total, Math.round((demoWater * prevMl) / demoGlassMl));
-  document.getElementById("demoGlassPerServing").textContent = `${demoGlassMl === 1000 ? "1L" : demoGlassMl + "ml"} per serving · synced daily`;
-  renderDemoWater(nextCount);
-}
-function renderDemoWater(val) {
-  const total = Math.max(2, Math.round(2000 / demoGlassMl));
-  demoWater = Math.max(0, Math.min(total, val));
-  const cont = document.getElementById("demoGlasses");
-  cont.innerHTML = Array.from({ length: total }, (_, i) => {
-    const filled = i < demoWater;
-    return `<button class="hd-glass${filled ? " filled" : ""}" type="button" onclick="toggleDemoWater(${i + 1})" aria-label="Serving ${i + 1} (${((i + 1) * demoGlassMl / 1000).toFixed(2)}L)">${DROP_SVG}</button>`;
-  }).join("");
-  document.getElementById("demoWaterCount").innerHTML =
-    `<span class="num">${demoWater} / ${total}</span> (<span class="num">${((demoWater * demoGlassMl) / 1000).toFixed(2)}L</span>)`;
-}
-function toggleDemoWater(n) {
-  renderDemoWater(demoWater === n ? n - 1 : n);
-}
-
-selectSample(0);
-renderDemoWater(5);
-
-const params = new URLSearchParams(window.location.search);
-let redirectOnAuth = params.get("landing") !== "1";
-let isSigningUp = false;
-let googleBusy = false;
-let isRedirecting = false;
-
-function goApp() {
-  if (isRedirecting) return;
-  isRedirecting = true;
-  window.location.href = "app.html";
-}
-
-function activeErrId() {
-  const sp = document.getElementById("siPanelSignup");
-  return sp && sp.classList.contains("active") ? "siSignupErr" : "siLoginErr";
-}
-
-function startOnboardingFlow() {
-  if (window.ntAuth && window.ntAuth.currentUser) {
-    goApp();
-    return;
-  }
-  if (typeof window.ntOpenOnboarding !== "function") {
-    goSignIn("signup");
-    return;
-  }
-  window.ntOpenOnboarding({
-    finishLabel: "Create Account & Save Plan",
-    onComplete: (payload, plan) => {
-      const banner = document.getElementById("obPlanReadyBanner");
-      if (banner) {
-        banner.style.display = "block";
-        banner.innerHTML = `<strong>Plan ready (<span class="num">${plan.cal} kcal/day</span> · <span class="num">${plan.prot}g</span> protein · <span class="num">${plan.waterLitres}L</span> water).</strong> Create your account or sign in with Google below to save it privately.`;
-      }
-      goSignIn("signup");
-    }
-  });
-}
-
-// Views
-function goSignIn(tab) {
-  redirectOnAuth = true;
-  if (window.ntAuth && window.ntAuth.currentUser) {
-    goApp();
-    return;
-  }
-  const banner = document.getElementById("obPlanReadyBanner");
-  const draft = typeof window.ntLoadOnboardingDraft === "function" ? window.ntLoadOnboardingDraft() : null;
-  if (banner && draft && draft.completedAt && typeof window.ntComputePlan === "function") {
-    const plan = window.ntComputePlan(draft);
-    banner.style.display = "block";
-    banner.innerHTML = `<strong>Custom plan queued (<span class="num">${plan.cal} kcal/day</span> · <span class="num">${plan.prot}g</span> protein).</strong> Sign up or sign in to save it to your private ledger.`;
-  }
-  document.getElementById("landingPage").classList.remove("active");
-  document.getElementById("signInPage").classList.add("active");
-  siSwitch(tab || "login");
-  window.scrollTo(0, 0);
-}
-function goLanding() {
-  document.getElementById("signInPage").classList.remove("active");
-  document.getElementById("landingPage").classList.add("active");
-  window.scrollTo(0, 0);
-}
-function siSwitch(tab) {
-  ["login", "signup"].forEach((t) => {
-    const capT = t.charAt(0).toUpperCase() + t.slice(1);
-    document.getElementById("siPanel" + capT).classList.toggle("active", t === tab);
-    document.getElementById("siTab" + capT).classList.toggle("active", t === tab);
-  });
-  document.getElementById("authHeading").textContent =
-    tab === "signup" ? "Create your NutriTrac ledger" : "Sign in to your ledger";
-  siClearErrors();
-}
-function siClearErrors() {
-  ["siLoginErr", "siSignupErr"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.textContent = "";
-      el.classList.remove("show", "ok");
-    }
-  });
-  document.querySelectorAll(".field-input").forEach((i) => i.classList.remove("err"));
-}
-function siShowMsg(id, msg, isOk) {
-  const el = document.getElementById(id);
-  el.textContent = msg;
-  el.classList.add("show");
-  el.classList.toggle("ok", Boolean(isOk));
-}
-function siToggleEye(id, btn) {
-  const input = document.getElementById(id);
-  const show = input.type === "password";
-  input.type = show ? "text" : "password";
-  btn.innerHTML = show ? EYE_OFF : EYE_OPEN;
-  btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
-}
-function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
-function siCheckStr(v) {
-  let s = 0;
-  if (v.length >= 8) s++;
-  if (/[A-Z]/.test(v)) s++;
-  if (/[0-9]/.test(v)) s++;
-  if (/[^A-Za-z0-9]/.test(v)) s++;
-  const lvls = [
-    null,
-    { w: "25%", c: "var(--red)", t: "Weak — use at least 8 characters" },
-    { w: "50%", c: "var(--amber)", t: "Fair" },
-    { w: "75%", c: "var(--blue)", t: "Good" },
-    { w: "100%", c: "var(--green)", t: "Strong" }
-  ];
-  const bar = document.getElementById("sBar2");
-  const lbl = document.getElementById("sLbl2");
-  if (!v) { bar.style.width = "0%"; lbl.textContent = ""; return; }
-  const l = lvls[Math.max(1, Math.min(s, 4))];
-  bar.style.width = l.w;
-  bar.style.backgroundColor = l.c;
-  lbl.textContent = l.t;
-  lbl.style.color = l.c;
-}
-
-function setBtnLoading(id, loading, label) {
-  const b = document.getElementById(id);
-  if (!b) return;
-  b.disabled = loading;
-  b.textContent = loading ? "Working..." : label;
-}
-
-async function siDoLogin() {
-  siClearErrors();
-  if (!window.ntAuth) {
-    return siShowMsg("siLoginErr", "Authentication service is still loading or blocked. Refresh and try again.");
-  }
-  const email = document.getElementById("siLoginEmail").value.trim();
-  const pass = document.getElementById("siLoginPass").value;
-  if (!email || !validEmail(email)) {
-    document.getElementById("siLoginEmail").classList.add("err");
-    return siShowMsg("siLoginErr", "Enter a valid email address.");
-  }
-  if (!pass) {
-    document.getElementById("siLoginPass").classList.add("err");
-    return siShowMsg("siLoginErr", "Enter your password.");
-  }
-  redirectOnAuth = true;
-  setBtnLoading("siLoginBtn", true, "Sign In to NutriTrac");
-  try {
-    await window.ntAuth.signInWithEmailAndPassword(email, pass);
-    goApp();
-  } catch (e) {
-    setBtnLoading("siLoginBtn", false, "Sign In to NutriTrac");
-    const msg =
-      e.code === "auth/user-not-found" || e.code === "auth/wrong-password" || e.code === "auth/invalid-credential"
-        ? "Invalid email or password."
-        : e.code === "auth/too-many-requests"
-          ? "Too many attempts. Try again shortly."
-          : e.code === "auth/network-request-failed"
-            ? "Network error connecting to Firebase Auth. Check your connection."
-            : e.message;
-    document.getElementById("siLoginEmail").classList.add("err");
-    siShowMsg("siLoginErr", msg);
-  }
-}
-
-async function siDoSignup() {
-  siClearErrors();
-  if (!window.ntAuth || !window.ntDb) {
-    return siShowMsg("siSignupErr", "Authentication service is still loading or blocked. Refresh and try again.");
-  }
-  const first = document.getElementById("siFirst").value.trim();
-  const last = document.getElementById("siLast").value.trim();
-  const email = document.getElementById("siSignupEmail").value.trim();
-  const pass = document.getElementById("siSignupPass").value;
-  const conf = document.getElementById("siConfirm").value;
-  if (!first || !last) return siShowMsg("siSignupErr", "Enter both your first and last name.");
-  if (!email || !validEmail(email)) {
-    document.getElementById("siSignupEmail").classList.add("err");
-    return siShowMsg("siSignupErr", "Enter a valid email address.");
-  }
-  if (pass.length < 8) {
-    document.getElementById("siSignupPass").classList.add("err");
-    return siShowMsg("siSignupErr", "Password must be at least 8 characters.");
-  }
-  if (pass !== conf) {
-    document.getElementById("siConfirm").classList.add("err");
-    return siShowMsg("siSignupErr", "Passwords do not match.");
-  }
-  redirectOnAuth = true;
-  isSigningUp = true;
-  setBtnLoading("siSignupBtn", true, "Create My Account");
-  try {
-    const cred = await window.ntAuth.createUserWithEmailAndPassword(email, pass);
-    await Promise.allSettled([
-      window.ntDb.collection("users").doc(cred.user.uid).set(
-        { firstName: first, lastName: last, email, joined: new Date().toISOString() },
-        { merge: true }
-      ),
-      cred.user.updateProfile({ displayName: first + " " + last })
-    ]);
-    isSigningUp = false;
-    goApp();
-  } catch (e) {
-    isSigningUp = false;
-    setBtnLoading("siSignupBtn", false, "Create My Account");
-    const msg =
-      e.code === "auth/email-already-in-use"
-        ? "An account with that email already exists. Sign in instead."
-        : e.code === "auth/network-request-failed"
-          ? "Network error connecting to Firebase Auth. Check your connection."
-          : e.message;
-    document.getElementById("siSignupEmail").classList.add("err");
-    siShowMsg("siSignupErr", msg);
-  }
-}
-
-async function siGoogleAuth() {
-  const errId = activeErrId();
-  siClearErrors();
-  if (!window.ntAuth || typeof firebase === "undefined") {
-    return siShowMsg(errId, "Google Sign-In is still loading or blocked. Refresh and try again.");
-  }
-  if (googleBusy) return;
-  googleBusy = true;
-  redirectOnAuth = true;
-  try {
-    const provider = new firebase.auth.GoogleAuthProvider();
-    await window.ntAuth.signInWithPopup(provider);
-    goApp();
-  } catch (e) {
-    if (e.code === "auth/unauthorized-domain") {
-      siShowMsg(
-        errId,
-        `Google Sign-In is not enabled for ${window.location.hostname} yet. Add it to Firebase Auth Authorized Domains, use Email & Password, or sign in at https://nutritrac.in.`
-      );
-    } else if (e.code === "auth/popup-blocked") {
-      siShowMsg(
-        errId,
-        `Google popup could not connect (popups may be blocked, or ${window.location.hostname} is not yet in Firebase Authorized Domains). Allow popups, use Email & Password below, or open https://nutritrac.in.`
-      );
-    } else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
-      siShowMsg(errId, "Google sign-in failed: " + (e.message || e.code));
-    }
-  } finally {
-    googleBusy = false;
-  }
-}
-
-async function siForgot(e) {
-  e.preventDefault();
-  siClearErrors();
-  if (!window.ntAuth) {
-    return siShowMsg("siLoginErr", "Authentication service unavailable. Refresh and try again.");
-  }
-  const em = document.getElementById("siLoginEmail").value.trim();
-  if (!em || !validEmail(em)) {
-    document.getElementById("siLoginEmail").classList.add("err");
-    return siShowMsg("siLoginErr", "Enter your account email above first, then click Forgot password.");
-  }
-  try {
-    await window.ntAuth.sendPasswordResetEmail(em);
-    siShowMsg("siLoginErr", "Password reset email sent to " + em + ".", true);
-  } catch (err) {
-    siShowMsg("siLoginErr", err.code === "auth/user-not-found" ? "No account found with that email." : err.message);
-  }
-}
-
-// Route authenticated users cleanly into app.html unless viewing landing intentionally
-if (params.get("theme") === "dark" || params.get("theme") === "light") applyTheme(params.get("theme"));
-if (params.get("onboarding") === "1") startOnboardingFlow();
-if (params.get("auth") === "login") goSignIn("login");
-if (params.get("auth") === "signup") goSignIn("signup");
-
-(function initScrollReveals() {
-  const els = document.querySelectorAll(".reveal");
-  if (!els.length) return;
-  if (!("IntersectionObserver" in window)) {
-    els.forEach((el) => el.classList.add("in-view"));
-    return;
-  }
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in-view");
-          io.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.1, rootMargin: "0px 0px -24px 0px" }
-  );
-  els.forEach((el) => io.observe(el));
-})();
-
-if (window.ntAuth) {
-  window.ntAuth.onAuthStateChanged((user) => {
-    if (user && !isSigningUp) {
-      if (!redirectOnAuth) {
-        document.getElementById("openWorkspaceBtn").style.display = "inline-flex";
-        document.getElementById("navSignInBtn").style.display = "none";
-        document.getElementById("navStartBtn").style.display = "none";
-      } else {
-        goApp();
-      }
-    }
-  });
-}
-</script>
 </body>
 </html>
